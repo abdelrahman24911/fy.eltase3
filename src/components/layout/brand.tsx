@@ -1,24 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { MessageCircle, RotateCcw, Truck } from "lucide-react";
+import { MessageCircle, RotateCcw, Truck, type LucideIcon } from "lucide-react";
 import { BRAND, FREE_DELIVERY_THRESHOLD } from "@/lib/constants";
 import { formatEGP } from "@/lib/utils";
 import { useLocale } from "@/components/locale-provider";
 
 export function AnnouncementBar() {
   const { t } = useLocale();
-  const messages = [
+  const messages: { icon: LucideIcon; text: string; href?: string }[] = [
     { icon: Truck, text: t("announcement.freeOver", { amount: formatEGP(FREE_DELIVERY_THRESHOLD) }) },
     { icon: RotateCcw, text: t("announcement.easyReturns") },
-    { icon: MessageCircle, text: t("announcement.orderWhatsapp", { phone: BRAND.whatsappDisplay }) },
+    { icon: MessageCircle, text: t("announcement.orderWhatsapp"), href: BRAND.whatsapp },
   ];
 
   return (
     <div className="bg-foreground text-white/90">
       <div className="container-page flex h-9 items-center justify-center overflow-hidden">
         <ul className="flex items-center gap-x-6">
-          {messages.map(({ icon: Icon, text }, index) => (
+          {messages.map(({ icon: Icon, text, href }, index) => (
             <li
               key={text}
               className={
@@ -28,7 +28,18 @@ export function AnnouncementBar() {
               }
             >
               <Icon className="size-3.5 shrink-0 text-accent" aria-hidden />
-              <span className="whitespace-nowrap">{text}</span>
+              {href ? (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="whitespace-nowrap transition-colors hover:text-accent"
+                >
+                  {text}
+                </a>
+              ) : (
+                <span className="whitespace-nowrap">{text}</span>
+              )}
             </li>
           ))}
         </ul>
@@ -38,7 +49,6 @@ export function AnnouncementBar() {
 }
 
 export function BrandMark() {
-  const { t } = useLocale();
   return (
     <span className="flex items-center gap-2.5">
       <Image
@@ -46,18 +56,10 @@ export function BrandMark() {
         alt={BRAND.name}
         width={585}
         height={284}
-        priority
+        preload
         unoptimized
         className="h-9 w-auto shrink-0"
       />
-      <span className="flex flex-col leading-none">
-        <span className="text-[17px] font-extrabold tracking-[-0.03em] text-foreground">
-          Tase3
-        </span>
-        <span className="eyebrow mt-0.5 text-[9px] text-muted-foreground">
-          {t("brand.studio")}
-        </span>
-      </span>
     </span>
   );
 }

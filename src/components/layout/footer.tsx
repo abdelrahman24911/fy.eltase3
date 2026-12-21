@@ -49,7 +49,7 @@ export function StoreFooter() {
                 rel="noreferrer noopener"
                 className="transition-colors hover:text-primary"
               >
-                WhatsApp {BRAND.whatsappDisplay}
+                {t("footer.whatsapp")}
               </a>
             </li>
             <li>

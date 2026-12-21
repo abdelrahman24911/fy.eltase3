@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     template: `%s · ${BRAND.name}`,
   },
   description:
-    "FL Tase3 is an Egyptian gift studio: curated gift boxes, personalized keepsakes and same-week delivery across Egypt.",
+    "في التاسع is an Egyptian gift studio: curated gift boxes, personalized keepsakes and same-week delivery across Egypt.",
   applicationName: BRAND.name,
-  keywords: ["gifts Egypt", "gift boxes Cairo", "personalized gifts", "FL Tase3"],
+  keywords: ["gifts Egypt", "gift boxes Cairo", "personalized gifts", "في التاسع"],
   openGraph: {
     type: "website",
     siteName: BRAND.name,

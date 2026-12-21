@@ -50,6 +50,15 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
+function handleStorage(event: StorageEvent) {
+  if (event.key !== null && event.key !== CART_KEY && event.key !== WISHLIST_KEY) return;
+  snapshot = {
+    lines: readJson<CartLine[]>(CART_KEY, []),
+    wishlist: readJson<string[]>(WISHLIST_KEY, []),
+  };
+  for (const listener of listeners) listener();
+}
+
 function ensureLoaded() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
@@ -57,6 +66,7 @@ function ensureLoaded() {
     lines: readJson<CartLine[]>(CART_KEY, []),
     wishlist: readJson<string[]>(WISHLIST_KEY, []),
   };
+  window.addEventListener("storage", handleStorage);
 }
 
 function commit(next: ShopSnapshot, keys?: { cart?: boolean; wishlist?: boolean }) {

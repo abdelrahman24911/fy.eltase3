@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { BUDGET_TIERS, DEFAULT_PAGE_SIZE } from "@/lib/constants";
+import { localProductImage } from "@/lib/local-product-images";
 import { createPublicClient } from "@/lib/supabase/public";
 import type {
   ProductDetail,
@@ -115,7 +116,7 @@ async function idsForCategory(slug: string): Promise<string[]> {
 }
 
 function baseProductsQuery() {
-  return supabase().from("products").select(PRODUCT_CARD_SELECT, { count: "exact" });
+  return supabase().from("products").select(PRODUCT_CARD_SELECT);
 }
 
 type ProductsQuery = ReturnType<typeof baseProductsQuery>;
@@ -195,23 +196,38 @@ function applyFilters(query: ProductsQuery, filters: ResolvedFilters): ProductsQ
   return q;
 }
 
-function applySort(query: ProductsQuery, sort: ProductSort | undefined): ProductsQuery {
+function hasProductPhoto(product: ProductSummary): boolean {
+  return product.images.length > 0 || Boolean(localProductImage(product.slug));
+}
+
+type ProductComparator = (a: ProductSummary, b: ProductSummary) => number;
+
+const photoFirst: ProductComparator = (a, b) =>
+  Number(hasProductPhoto(b)) - Number(hasProductPhoto(a));
+
+function createdDesc(a: ProductSummary, b: ProductSummary) {
+  return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+}
+
+function compareProducts(sort: ProductSort | undefined): ProductComparator {
   switch (sort) {
     case "price-asc":
-      return query.order("price", { ascending: true }) as ProductsQuery;
+      return (a, b) => a.price - b.price || photoFirst(a, b) || createdDesc(a, b);
     case "price-desc":
-      return query.order("price", { ascending: false }) as ProductsQuery;
+      return (a, b) => b.price - a.price || photoFirst(a, b) || createdDesc(a, b);
     case "newest":
-      return query.order("created_at", { ascending: false }) as ProductsQuery;
+      return (a, b) => createdDesc(a, b) || photoFirst(a, b);
     case "best-selling":
-      return query
-        .order("is_best_seller", { ascending: false })
-        .order("created_at", { ascending: false }) as ProductsQuery;
+      return (a, b) =>
+        Number(b.is_best_seller) - Number(a.is_best_seller) ||
+        photoFirst(a, b) ||
+        createdDesc(a, b);
     default:
-      return query
-        .order("is_featured", { ascending: false })
-        .order("is_best_seller", { ascending: false })
-        .order("created_at", { ascending: false }) as ProductsQuery;
+      return (a, b) =>
+        photoFirst(a, b) ||
+        Number(b.is_featured) - Number(a.is_featured) ||
+        Number(b.is_best_seller) - Number(a.is_best_seller) ||
+        createdDesc(a, b);
   }
 }
 
@@ -222,22 +238,20 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
   const pageSize = filters.pageSize ?? DEFAULT_PAGE_SIZE;
   const resolved = await resolveIds(filters);
 
-  const { count, error: countError } = await applyFilters(baseProductsQuery(), resolved).limit(0);
-  if (countError) throw new Error(countError.message);
+  const { data, error } = await applyFilters(baseProductsQuery(), resolved);
+  if (error) throw new Error(error.message);
 
-  const total = count ?? 0;
+  const products = (data ?? [])
+    .map((row) => toSummary(row as unknown as RawProduct))
+    .sort(compareProducts(filters.sort));
+
+  const total = products.length;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(Math.max(1, filters.page ?? 1), pageCount);
   const from = (page - 1) * pageSize;
 
-  const { data, error } = await applySort(
-    applyFilters(baseProductsQuery(), resolved),
-    filters.sort,
-  ).range(from, from + pageSize - 1);
-  if (error) throw new Error(error.message);
-
   return {
-    items: (data ?? []).map((row) => toSummary(row as unknown as RawProduct)),
+    items: products.slice(from, from + pageSize),
     total,
     page,
     pageCount,
@@ -302,16 +316,48 @@ async function featuredQuery(limit: number, flag: "is_featured" | "is_best_selle
     .from("products")
     .select(PRODUCT_CARD_SELECT)
     .eq("is_active", true)
-    .eq(flag, true)
-    .order("created_at", { ascending: false })
-    .limit(limit);
+    .eq(flag, true);
 
   if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => toSummary(row as unknown as RawProduct));
+  return (data ?? [])
+    .map((row) => toSummary(row as unknown as RawProduct))
+    .sort(compareProducts("featured"))
+    .slice(0, limit);
 }
 
 export const getFeaturedProducts = (limit = 8) => featuredQuery(limit, "is_featured");
 export const getBestSellers = (limit = 8) => featuredQuery(limit, "is_best_seller");
+
+export const HERO_PRODUCT_SLUGS = [
+  "birthday-bliss-box",
+  "ramadan-2027-lantern-box",
+  "zootopia-judy-plush",
+] as const;
+
+/** The three photographed products featured in the homepage hero. */
+export async function getHeroProducts(): Promise<ProductSummary[]> {
+  'use cache'
+  cacheLife("minutes")
+  cacheTag("catalog")
+  const { data, error } = await supabase()
+    .from("products")
+    .select(PRODUCT_CARD_SELECT)
+    .in("slug", [...HERO_PRODUCT_SLUGS])
+    .eq("is_active", true);
+
+  if (error) throw new Error(error.message);
+
+  const bySlug = new Map(
+    (data ?? []).map((row) => {
+      const summary = toSummary(row as unknown as RawProduct);
+      return [summary.slug, summary] as const;
+    }),
+  );
+
+  return HERO_PRODUCT_SLUGS.map((slug) => bySlug.get(slug)).filter(
+    (product): product is ProductSummary => Boolean(product),
+  );
+}
 
 export async function getRelatedProducts(product: ProductSummary): Promise<ProductSummary[]> {
   const categoryIds = product.categories.map((category) => category.id);
@@ -325,9 +371,12 @@ export async function getRelatedProducts(product: ProductSummary): Promise<Produ
 
   if (error) throw new Error(error.message);
 
-  const ids = [...new Set((data ?? []).map((row) => row.product_id))].slice(0, 12);
+  const ids = [...new Set((data ?? []).map((row) => row.product_id))];
   const products = await getProductsByIds(ids);
-  return products.filter((candidate) => candidate.is_active).slice(0, 4);
+  return products
+    .filter((candidate) => candidate.is_active)
+    .sort(compareProducts("featured"))
+    .slice(0, 4);
 }
 
 /** Resolves one product per budget tier for the homepage "Gifts by budget" section. */

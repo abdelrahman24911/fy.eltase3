@@ -132,7 +132,9 @@ export function CartView() {
 
         <dl className="mt-5 space-y-2.5 text-sm">
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">{t("cart.items", { count })}</dt>
+            <dt className="text-muted-foreground">
+              {count === 1 ? t("cart.itemsOne") : t("cart.items", { count })}
+            </dt>
             <dd className="font-semibold tabular-nums">{formatEGP(subtotal)}</dd>
           </div>
           <div className="flex justify-between">

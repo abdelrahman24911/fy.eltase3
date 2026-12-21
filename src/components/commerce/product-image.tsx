@@ -49,7 +49,7 @@ export function ProductImage({
         alt={alt}
         fill
         sizes={sizes}
-        priority={priority}
+        preload={priority}
         className="object-cover"
         onError={() => setFailed(true)}
       />

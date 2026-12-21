@@ -125,7 +125,11 @@ export function SiteHeader({ categories }: { categories: { name: string; slug: s
             <Link
               href={href("/wishlist")}
               className="relative grid size-10 place-items-center rounded-pill text-foreground transition-colors hover:bg-muted hover:text-primary"
-              aria-label={t("nav.wishlistWithCount", { count: wishlist.length })}
+              aria-label={
+                wishlist.length === 1
+                  ? t("nav.wishlistWithOne")
+                  : t("nav.wishlistWithCount", { count: wishlist.length })
+              }
             >
               <Heart className="size-5" aria-hidden />
               {hydrated && wishlist.length > 0 ? <BadgeCount>{wishlist.length}</BadgeCount> : null}
@@ -134,7 +138,11 @@ export function SiteHeader({ categories }: { categories: { name: string; slug: s
             <Link
               href={href("/cart")}
               className="relative grid size-10 place-items-center rounded-pill text-foreground transition-colors hover:bg-muted hover:text-primary"
-              aria-label={t("nav.cartWithCount", { count: hydrated ? count : 0 })}
+              aria-label={
+                count === 1
+                  ? t("nav.cartWithOne")
+                  : t("nav.cartWithCount", { count: hydrated ? count : 0 })
+              }
             >
               <ShoppingBag className="size-5" aria-hidden />
               {hydrated && count > 0 ? <BadgeCount>{count}</BadgeCount> : null}

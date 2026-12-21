@@ -7,14 +7,13 @@ import type {
 } from "@/lib/types";
 
 export const BRAND = {
-  name: "FL Tase3",
+  name: "في التاسع",
   tagline: "The gift that says what you don't know how to say.",
   instagram: "https://www.instagram.com/fy.lts",
   instagramHandle: "@fy.lts",
   tiktok: "https://www.tiktok.com/@fy.ltas3",
   tiktokHandle: "@fy.ltas3",
-  whatsapp: "https://wa.me/201555955207",
-  whatsappDisplay: "+20 15 55955207",
+  whatsapp: "https://wa.me/message/E727M54OW2JFC1",
   copyrightYear: 2026,
 } as const;
 
@@ -169,7 +168,7 @@ export const BUDGET_TIERS: BudgetTier[] = [
   { slug: "under-500", label: "Under 500 EGP", min: 0, max: 500 },
   { slug: "under-750", label: "Under 750 EGP", min: 0, max: 750 },
   { slug: "under-1000", label: "Under 1000 EGP", min: 0, max: 1000 },
-  { slug: "over-1000", label: "1000+ EGP", min: 1000, max: null },
+  { slug: "over-1000", label: "Over 1000 EGP", min: 1000, max: null },
 ];
 
 /* -------------------------------------------------------------------------- */

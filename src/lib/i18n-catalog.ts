@@ -63,6 +63,23 @@ const TAG_AR: Record<string, string> = {
   luxury: "فخم",
 };
 
+interface ProductCopyOverride {
+  name?: string;
+  short?: string;
+  description?: string;
+}
+
+const PRODUCT_EN_OVERRIDES: Record<string, ProductCopyOverride> = {
+  "stitch-teddy": {
+    short: "Soft blue Stitch plush toy",
+    description:
+      "A soft blue Stitch plush made for hugs, beds and desks. A cheerful gift for Stitch and Disney fans of every age.",
+  },
+  "coffee-lovers-set": {
+    short: "For someone who can't start the day without coffee.",
+  },
+};
+
 interface ProductArabic {
   name: string;
   short: string;
@@ -138,7 +155,7 @@ const PRODUCT_AR: Record<string, ProductArabic> = {
   },
   "coffee-lovers-set": {
     name: "طقم محبي القهوة",
-    short: "لمن يشعر بالبرد دائمًا.",
+    short: "لمن لا يبدأ يومه من غير قهوة.",
     description:
       "حبوب قهوة مختصة، مطحنة يدوية، فلتر سيراميك، وكوب سفر متين. تحضير ممتاز وإطلالة رائعة على أي مكتب.",
   },
@@ -180,9 +197,9 @@ const PRODUCT_AR: Record<string, ProductArabic> = {
   },
   "stitch-teddy": {
     name: "دبدوب ستيتش",
-    short: "لعبة ستيتش قطنية وردية ناعمة جاهزة للأحضان.",
+    short: "لعبة ستيتش قطنية زرقاء ناعمة",
     description:
-      "دبدوب ستيتش وردي ناعم مصنوع للأحضان والأسرّة والمكاتب. هدية مبهجة لمحبي ستيتش وديزني من كل الأعمار.",
+      "دبدوب ستيتش أزرق ناعم مصنوع للأحضان والأسرّة والمكاتب. هدية مبهجة لمحبي ستيتش وديزني من كل الأعمار.",
   },
   "ramadan-2027-lantern-box": {
     name: "بوكس فانوس رمضان",
@@ -355,6 +372,25 @@ function localizeOptions<T extends LocalizableOption>(locale: Locale, options: T
   }));
 }
 
+function applyCopyOverride<
+  T extends {
+    name: string;
+    short_description?: string | null;
+    description?: string | null;
+  },
+>(product: T, override: ProductCopyOverride | undefined): T {
+  if (!override) return product;
+  const next: Record<string, unknown> = { ...product };
+  if (override.name !== undefined) next.name = override.name;
+  if (override.short !== undefined && "short_description" in product) {
+    next.short_description = override.short;
+  }
+  if (override.description !== undefined && "description" in product) {
+    next.description = override.description;
+  }
+  return next as T;
+}
+
 export function localizeProduct<
   T extends {
     slug: string;
@@ -364,17 +400,13 @@ export function localizeProduct<
     options?: LocalizableOption[];
   },
 >(locale: Locale, product: T): T {
-  if (locale !== "ar") return product;
-  const translated = PRODUCT_AR[product.slug];
-  if (!translated) return product;
-  return {
-    ...product,
-    name: translated.name,
-    short_description:
-      "short_description" in product ? translated.short : product.short_description,
-    description: "description" in product ? translated.description : product.description,
-    options: product.options ? localizeOptions(locale, product.options) : product.options,
-  };
+  const override = locale === "ar" ? PRODUCT_AR[product.slug] : PRODUCT_EN_OVERRIDES[product.slug];
+  if (!override) return product;
+  const localized = applyCopyOverride(product, override);
+  if (locale === "ar" && product.options) {
+    return { ...localized, options: localizeOptions(locale, product.options) };
+  }
+  return localized;
 }
 
 export function localizeProductSummary<
@@ -386,10 +418,10 @@ export function localizeProductSummary<
     tags?: { slug: string; name: string }[];
   },
 >(locale: Locale, product: T): T {
-  if (locale !== "ar") return product;
-  const translated = localizeProduct(locale, product);
+  const localized = localizeProduct(locale, product);
+  if (locale !== "ar") return localized;
   return {
-    ...translated,
+    ...localized,
     categories: product.categories ? product.categories.map((c) => localizeCategory(locale, c)) : product.categories,
     tags: product.tags ? product.tags.map((t) => localizeTag(locale, t)) : product.tags,
   };

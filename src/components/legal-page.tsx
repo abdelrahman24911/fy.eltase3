@@ -37,7 +37,7 @@ export function LegalPage({ locale, slug }: { locale: Locale; slug: LegalSlug })
                 <span>
                   <span className="eyebrow block text-muted-foreground">WhatsApp</span>
                   <span className="mt-1 block text-base font-bold text-foreground group-hover:text-primary">
-                    {BRAND.whatsappDisplay}
+                    {t("about.chatWhatsapp")}
                   </span>
                 </span>
               </a>

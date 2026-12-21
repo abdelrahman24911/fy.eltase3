@@ -25,7 +25,6 @@ export function alternateLocalePath(locale: Locale, path: string): string {
 }
 
 const en = {
-  "brand.studio": "Gift Studio",
   "brand.tagline": "The gift that says what you don't know how to say.",
 
   "common.home": "Home",
@@ -45,7 +44,7 @@ const en = {
   "common.increaseQuantity": "Increase quantity",
   "home.metaTitle": "{name} — Gifts in Egypt, wrapped properly",
   "home.metaDescription":
-    "FL Tase3 is an Egyptian gift studio: curated gift boxes, personalized keepsakes and delivery across Egypt.",
+    "في التاسع is an Egyptian gift studio: curated gift boxes, personalized keepsakes and delivery across Egypt.",
   "pagination.label": "Pagination",
   "pagination.previous": "Previous page",
   "pagination.next": "Next page",
@@ -61,7 +60,9 @@ const en = {
   "nav.categories": "Categories",
   "nav.account": "Account",
   "nav.wishlist": "Wishlist",
+  "nav.wishlistWithOne": "Wishlist, 1 item",
   "nav.wishlistWithCount": "Wishlist, {count} items",
+  "nav.cartWithOne": "Cart, 1 item",
   "nav.cartWithCount": "Cart, {count} items",
   "nav.openMenu": "Open menu",
   "nav.primary": "Primary",
@@ -72,7 +73,7 @@ const en = {
 
   "announcement.freeOver": "Free delivery over {amount}",
   "announcement.easyReturns": "7-day easy returns",
-  "announcement.orderWhatsapp": "Order on WhatsApp: {phone}",
+  "announcement.orderWhatsapp": "Order on WhatsApp",
 
   "footer.tagline": "{tagline} Handpicked gifts, wrapped properly, delivered across Egypt.",
   "footer.shopTitle": "Shop",
@@ -90,14 +91,16 @@ const en = {
   "footer.privacy": "Privacy",
   "footer.terms": "Terms",
   "footer.rights": "© {year} {name}. All rights reserved.",
+  "footer.whatsapp": "WhatsApp us",
 
   "hero.eyebrow": "The gift that says what you don't know how to say",
+  "hero.tagline": "We've got your gift",
   "hero.title1": "Gifts that land",
   "hero.title2": "the way you meant them.",
   "hero.description":
     "Curated boxes, personalised keepsakes and last-minute saviours — picked by people, wrapped by hand, delivered anywhere in Egypt.",
-  "hero.shopAll": "Shop all gifts",
-  "hero.findGift": "Find the right gift",
+  "hero.shopAll": "Shop now",
+  "hero.findGift": "Gift Finder",
   "hero.bestSeller": "Studio favourite",
   "hero.from": "From {amount}",
   "hero.trust1": "Delivered across 27 governorates",
@@ -137,7 +140,7 @@ const en = {
   "home.newEyebrow": "New & noteworthy",
   "home.newTitle": "Just landed in the studio",
   "home.shopNew": "Shop new arrivals",
-  "home.whyEyebrow": "Why FL Tase3",
+  "home.whyEyebrow": "Why في التاسع",
   "home.whyTitle": "Gifting is stressful. We removed the stressful parts.",
   "home.whyDescription":
     "No minimum orders, no mystery fees, no asking you to pick a courier. Choose the gift, write the words, we handle the rest.",
@@ -175,7 +178,7 @@ const en = {
   "budget.under500": "Under 500 EGP",
   "budget.under750": "Under 750 EGP",
   "budget.under1000": "Under 1000 EGP",
-  "budget.over1000": "1000+ EGP",
+  "budget.over1000": "Over 1000 EGP",
 
   "shop.metaTitle": "{heading} · {name} — Gifts in Egypt",
   "shop.metaDescription": "Browse {heading} gifts, wrapped and delivered across Egypt.",
@@ -258,8 +261,8 @@ const en = {
 
   "cart.metaTitle": "Your Cart",
   "cart.metaDescription":
-    "Review your FL Tase3 cart — personalized gifts, delivery in 1–3 days across Egypt, free delivery over 1500 EGP.",
-  "cart.eyebrow": "FL Tase3",
+    "Review your في التاسع cart — personalized gifts, delivery in 1–3 days across Egypt, free delivery over 1500 EGP.",
+  "cart.eyebrow": "في التاسع",
   "cart.title": "Your cart",
   "cart.description": "Review your picks, adjust quantities, and head to checkout.",
   "cart.emptyTitle": "Your cart is empty",
@@ -271,6 +274,7 @@ const en = {
   "cart.addForFree": "Add {amount} more for free delivery",
   "cart.freeUnlocked": "Free delivery unlocked",
   "cart.items": "Items ({count})",
+  "cart.itemsOne": "Item (1)",
   "cart.delivery": "Delivery",
   "cart.atCheckout": "at checkout",
   "cart.total": "Total",
@@ -285,7 +289,7 @@ const en = {
 
   "checkout.metaTitle": "Checkout",
   "checkout.metaDescription":
-    "Quick, secure checkout on FL Tase3. Cash on delivery or pay by card. Free delivery over 1500 EGP.",
+    "Quick, secure checkout on في التاسع. Cash on delivery or pay by card. Free delivery over 1500 EGP.",
   "checkout.eyebrow": "Secure checkout",
   "checkout.title": "Almost there",
   "checkout.description":
@@ -347,7 +351,7 @@ const en = {
 
   "giftFinder.metaTitle": "Gift Finder",
   "giftFinder.metaDescription":
-    "Answer three quick questions and let FL Tase3 match the perfect personalized gift for your loved one.",
+    "Answer three quick questions and let في التاسع match the perfect personalized gift for your loved one.",
   "giftFinder.eyebrow": "Gift finder",
   "giftFinder.title": "Three questions between you and the right gift",
   "giftFinder.description":
@@ -368,7 +372,7 @@ const en = {
 
   "track.metaTitle": "Track Your Order",
   "track.metaDescription":
-    "Follow your FL Tase3 gift from our workshop to your loved one's doorstep — with your order number and phone.",
+    "Follow your في التاسع gift from our workshop to your loved one's doorstep — with your order number and phone.",
   "track.eyebrow": "Track order",
   "track.title": "Where is my gift?",
   "track.description":
@@ -407,7 +411,7 @@ const en = {
   "track.stepDelivered": "Delivered",
 
   "wishlist.metaTitle": "My Wishlist",
-  "wishlist.metaDescription": "Your saved FL Tase3 gifts — kept here until you're ready to send them.",
+  "wishlist.metaDescription": "Your saved في التاسع gifts — kept here until you're ready to send them.",
   "wishlist.eyebrow": "Saved for later",
   "wishlist.title": "My wishlist",
   "wishlist.description": "Gifts you hearted while browsing, waiting for the right moment.",
@@ -419,7 +423,7 @@ const en = {
 
   "confirmation.metaTitle": "Order Confirmation",
   "confirmation.metaDescription":
-    "Your FL Tase3 order has been placed. Thanks for choosing thoughtful gifts.",
+    "Your في التاسع order has been placed. Thanks for choosing thoughtful gifts.",
   "confirmation.eyebrow": "Almost done",
   "confirmation.title": "Order confirmation",
   "confirmation.emptyTitle": "No recent order found",
@@ -440,11 +444,11 @@ const en = {
 
   "about.metaTitle": "Our story",
   "about.metaDescription":
-    "FL Tase3 is an Egyptian gift studio — curated boxes, handwritten notes and delivery across Egypt.",
+    "في التاسع is an Egyptian gift studio — curated boxes, handwritten notes and delivery across Egypt.",
   "about.heroEyebrow": "Our story",
   "about.heroTitle": "Gifting should feel like the easy part.",
   "about.heroDescription":
-    "FL Tase3 started with a simple frustration: picking the perfect gift is the fun bit, and everything after it — wrapping, delivery, timing — is the stressful bit. So we took the stressful bit off your hands.",
+    "في التاسع started with a simple frustration: picking the perfect gift is the fun bit, and everything after it — wrapping, delivery, timing — is the stressful bit. So we took the stressful bit off your hands.",
   "about.browseGifts": "Browse gifts",
   "about.findIn3": "Find a gift in 3 questions",
   "about.p1":
@@ -485,7 +489,7 @@ const en = {
 
   "auth.loginMetaTitle": "Sign In",
   "auth.loginMetaDescription":
-    "Sign in to FL Tase3 to view your orders, saved gifts and address book.",
+    "Sign in to في التاسع to view your orders, saved gifts and address book.",
   "auth.loginEyebrow": "Welcome back",
   "auth.loginTitle": "Sign in to your account",
   "auth.loginDescription": "View your order history, saved gifts, and check out faster.",
@@ -498,8 +502,8 @@ const en = {
   "auth.createAccount": "Create an account",
   "auth.signupMetaTitle": "Create Account",
   "auth.signupMetaDescription":
-    "Create your FL Tase3 account to save gifts, view order history and check out faster.",
-  "auth.signupEyebrow": "Join FL Tase3",
+    "Create your في التاسع account to save gifts, view order history and check out faster.",
+  "auth.signupEyebrow": "Join في التاسع",
   "auth.signupTitle": "Create your account",
   "auth.signupDescription":
     "Save your details for faster checkout and keep every gift order in one place.",
@@ -522,7 +526,7 @@ const en = {
   "auth.noticeConfirm": "Account created. Check your email for a confirmation link, then sign in.",
 
   "account.metaTitle": "My Account",
-  "account.metaDescription": "Your FL Tase3 profile, order history and saved gifts.",
+  "account.metaDescription": "Your في التاسع profile, order history and saved gifts.",
   "account.eyebrow": "My account",
   "account.setupTitle": "Finish setting up your account",
   "account.setupDescription":
@@ -569,7 +573,6 @@ const en = {
 export type TranslationKey = keyof typeof en;
 
 const ar: Record<TranslationKey, string> = {
-  "brand.studio": "استوديو الهدايا",
   "brand.tagline": "الهدية التي تقول ما لا تعرف كيف تقوله.",
 
   "common.home": "الرئيسية",
@@ -589,7 +592,7 @@ const ar: Record<TranslationKey, string> = {
   "common.increaseQuantity": "زيادة الكمية",
   "home.metaTitle": "{name} — هدايا في مصر بتغليف يليق",
   "home.metaDescription":
-    "FL Tase3 استوديو هدايا مصري: صناديق مختارة، تذكارات مخصصة، وتوصيل لكل أنحاء مصر.",
+    "في التاسع استوديو هدايا مصري: صناديق مختارة، تذكارات مخصصة، وتوصيل لكل أنحاء مصر.",
   "pagination.label": "صفحات النتائج",
   "pagination.previous": "الصفحة السابقة",
   "pagination.next": "الصفحة التالية",
@@ -605,7 +608,9 @@ const ar: Record<TranslationKey, string> = {
   "nav.categories": "الأقسام",
   "nav.account": "حسابي",
   "nav.wishlist": "المفضلة",
+  "nav.wishlistWithOne": "المفضلة، عنصر واحد",
   "nav.wishlistWithCount": "المفضلة، {count} عنصر",
+  "nav.cartWithOne": "السلة، عنصر واحد",
   "nav.cartWithCount": "السلة، {count} عنصر",
   "nav.openMenu": "افتح القائمة",
   "nav.primary": "التنقل الرئيسي",
@@ -616,7 +621,7 @@ const ar: Record<TranslationKey, string> = {
 
   "announcement.freeOver": "توصيل مجاني للطلبات فوق {amount}",
   "announcement.easyReturns": "استرجاع سهل خلال 7 أيام",
-  "announcement.orderWhatsapp": "اطلب عبر واتساب: {phone}",
+  "announcement.orderWhatsapp": "اطلب عبر واتساب",
 
   "footer.tagline": "{tagline} هدايا مختارة بعناية، مُغلّفة بأناقة، وتصلك في كل محافظات مصر.",
   "footer.shopTitle": "المتجر",
@@ -634,14 +639,16 @@ const ar: Record<TranslationKey, string> = {
   "footer.privacy": "الخصوصية",
   "footer.terms": "الشروط",
   "footer.rights": "© {year} {name}. جميع الحقوق محفوظة.",
+  "footer.whatsapp": "راسلنا على واتساب",
 
   "hero.eyebrow": "الهدية التي تقول ما لا تعرف كيف تقوله",
+  "hero.tagline": "هديتك عندنا",
   "hero.title1": "هدايا تصل",
   "hero.title2": "بالشكل الذي تقصده.",
   "hero.description":
     "بوكسات مختارة بعناية، هدايا بتفاصيل شخصية، وحلول سريعة لآخر لحظة — ننتقيها بعناية، ونغلّفها يدويًا، ونوصلها لكل مكان في مصر.",
-  "hero.shopAll": "تسوّق كل الهدايا",
-  "hero.findGift": "ساعدني أختار هدية",
+  "hero.shopAll": "تسوّق الآن",
+  "hero.findGift": "مستشار الهدايا",
   "hero.bestSeller": "مفضّل لدى عملائنا",
   "hero.from": "تبدأ من {amount}",
   "hero.trust1": "توصيل لـ 27 محافظة",
@@ -681,7 +688,7 @@ const ar: Record<TranslationKey, string> = {
   "home.newEyebrow": "جديد ومميز",
   "home.newTitle": "وصل حديثًا إلى الاستوديو",
   "home.shopNew": "تسوّق أحدث الوصولات",
-  "home.whyEyebrow": "لماذا FL Tase3؟",
+  "home.whyEyebrow": "لماذا في التاسع؟",
   "home.whyTitle": "الإهداء مرهق. نحن أخذنا عنك الجزء المرهق.",
   "home.whyDescription":
     "بدون حد أدنى للطلب، بدون رسوم غير واضحة، وبدون أن نطلب منك اختيار شركة شحن. اختر الهدية واكتب كلماتك ونحن نهتم بالباقي.",
@@ -719,7 +726,7 @@ const ar: Record<TranslationKey, string> = {
   "budget.under500": "أقل من 500 جنيه",
   "budget.under750": "أقل من 750 جنيه",
   "budget.under1000": "أقل من 1000 جنيه",
-  "budget.over1000": "1000 جنيه وأكثر",
+  "budget.over1000": "أكثر من 1000 جنيه",
 
   "shop.metaTitle": "{heading} · {name} — هدايا في مصر",
   "shop.metaDescription": "تصفح {heading} — هدايا مغلفة وتصلك في كل أنحاء مصر.",
@@ -800,8 +807,8 @@ const ar: Record<TranslationKey, string> = {
 
   "cart.metaTitle": "سلة التسوق",
   "cart.metaDescription":
-    "راجع سلة FL Tase3 — هدايا بتفاصيل شخصية، توصيل خلال 1–3 أيام في مصر، وتوصيل مجاني للطلبات فوق 1500 جنيه.",
-  "cart.eyebrow": "FL Tase3",
+    "راجع سلة في التاسع — هدايا بتفاصيل شخصية، توصيل خلال 1–3 أيام في مصر، وتوصيل مجاني للطلبات فوق 1500 جنيه.",
+  "cart.eyebrow": "في التاسع",
   "cart.title": "سلة التسوق",
   "cart.description": "راجع اختياراتك، عدّل الكميات، ثم أكمل الطلب.",
   "cart.emptyTitle": "سلتك فارغة",
@@ -812,6 +819,7 @@ const ar: Record<TranslationKey, string> = {
   "cart.addForFree": "أضف {amount} للحصول على توصيل مجاني",
   "cart.freeUnlocked": "حصلت على توصيل مجاني",
   "cart.items": "العناصر ({count})",
+  "cart.itemsOne": "عنصر واحد",
   "cart.delivery": "التوصيل",
   "cart.atCheckout": "عند إتمام الطلب",
   "cart.total": "الإجمالي",
@@ -826,7 +834,7 @@ const ar: Record<TranslationKey, string> = {
 
   "checkout.metaTitle": "إتمام الطلب",
   "checkout.metaDescription":
-    "دفع سريع وآمن على FL Tase3. الدفع عند الاستلام أو بالبطاقة. توصيل مجاني فوق 1500 جنيه.",
+    "دفع سريع وآمن على في التاسع. الدفع عند الاستلام أو بالبطاقة. توصيل مجاني فوق 1500 جنيه.",
   "checkout.eyebrow": "دفع آمن",
   "checkout.title": "خطوة أخيرة",
   "checkout.description": "أخبرنا لمن الهدية وإلى أين تصل. ونحن نهتم بالباقي.",
@@ -887,7 +895,7 @@ const ar: Record<TranslationKey, string> = {
 
   "giftFinder.metaTitle": "مستشار الهدايا",
   "giftFinder.metaDescription":
-    "جاوب على ثلاثة أسئلة سريعة ودع FL Tase3 يختار لك الهدية المثالية لمن تحب.",
+    "جاوب على ثلاثة أسئلة سريعة ودع في التاسع يختار لك الهدية المثالية لمن تحب.",
   "giftFinder.eyebrow": "مستشار الهدايا",
   "giftFinder.title": "ثلاث أسئلة تفصلك عن الهدية المناسبة",
   "giftFinder.description":
@@ -908,7 +916,7 @@ const ar: Record<TranslationKey, string> = {
 
   "track.metaTitle": "تتبع طلبك",
   "track.metaDescription":
-    "تابع هديتك من FL Tase3 من الاستوديو حتى باب من تحب — برقم الطلب ورقم الهاتف.",
+    "تابع هديتك من في التاسع من الاستوديو حتى باب من تحب — برقم الطلب ورقم الهاتف.",
   "track.eyebrow": "تتبع الطلب",
   "track.title": "أين هديتي؟",
   "track.description": "أدخل رقم الطلب والهاتف المستخدم عند الطلب لمتابعة حالته مباشرة.",
@@ -946,7 +954,7 @@ const ar: Record<TranslationKey, string> = {
   "track.stepDelivered": "تم التوصيل",
 
   "wishlist.metaTitle": "قائمة المفضلة",
-  "wishlist.metaDescription": "هدايا FL Tase3 المحفوظة — تبقى هنا حتى تجهز لإرسالها.",
+  "wishlist.metaDescription": "هدايا في التاسع المحفوظة — تبقى هنا حتى تجهز لإرسالها.",
   "wishlist.eyebrow": "محفوظة لوقت لاحق",
   "wishlist.title": "قائمة المفضلة",
   "wishlist.description": "الهدايا التي أعجبتك أثناء التصفح، بانتظار اللحظة المناسبة.",
@@ -957,7 +965,7 @@ const ar: Record<TranslationKey, string> = {
   "wishlist.removeShort": "إزالة",
 
   "confirmation.metaTitle": "تأكيد الطلب",
-  "confirmation.metaDescription": "تم تسجيل طلبك على FL Tase3. شكرًا لاختيارك هدايا مدروسة.",
+  "confirmation.metaDescription": "تم تسجيل طلبك على في التاسع. شكرًا لاختيارك هدايا مدروسة.",
   "confirmation.eyebrow": "اكتمل الطلب",
   "confirmation.title": "تأكيد الطلب",
   "confirmation.emptyTitle": "لا يوجد طلب حديث",
@@ -977,11 +985,11 @@ const ar: Record<TranslationKey, string> = {
 
   "about.metaTitle": "قصتنا",
   "about.metaDescription":
-    "FL Tase3 استوديو هدايا مصري — بوكسات مختارة بعناية، كروت بخط اليد، وتوصيل في كل أنحاء مصر.",
+    "في التاسع استوديو هدايا مصري — بوكسات مختارة بعناية، كروت بخط اليد، وتوصيل في كل أنحاء مصر.",
   "about.heroEyebrow": "قصتنا",
   "about.heroTitle": "الإهداء يجب أن يكون الجزء السهل.",
   "about.heroDescription":
-    "بدأت FL Tase3 من إحساس بسيط: اختيار الهدية المثالية هو الجزء الممتع، وكل ما بعده — التغليف، التوصيل، التوقيت — هو الجزء المرهق. لذلك أخذنا عنك الجزء المرهق.",
+    "بدأت في التاسع من إحساس بسيط: اختيار الهدية المثالية هو الجزء الممتع، وكل ما بعده — التغليف، التوصيل، التوقيت — هو الجزء المرهق. لذلك أخذنا عنك الجزء المرهق.",
   "about.browseGifts": "تصفح الهدايا",
   "about.findIn3": "اختر هدية في 3 أسئلة",
   "about.p1":
@@ -1020,7 +1028,7 @@ const ar: Record<TranslationKey, string> = {
   "about.instagramDm": "راسلنا على إنستجرام",
 
   "auth.loginMetaTitle": "تسجيل الدخول",
-  "auth.loginMetaDescription": "سجّل الدخول إلى FL Tase3 لعرض طلباتك وهداياك المحفوظة.",
+  "auth.loginMetaDescription": "سجّل الدخول إلى في التاسع لعرض طلباتك وهداياك المحفوظة.",
   "auth.loginEyebrow": "مرحبًا بعودتك",
   "auth.loginTitle": "سجّل الدخول إلى حسابك",
   "auth.loginDescription": "اعرض سجل طلباتك، هداياك المحفوظة، وأكمل الطلب بشكل أسرع.",
@@ -1033,8 +1041,8 @@ const ar: Record<TranslationKey, string> = {
   "auth.createAccount": "إنشاء حساب",
   "auth.signupMetaTitle": "إنشاء حساب",
   "auth.signupMetaDescription":
-    "أنشئ حساب FL Tase3 لحفظ الهدايا وعرض سجل الطلبات وإتمام الطلب بشكل أسرع.",
-  "auth.signupEyebrow": "انضم إلى FL Tase3",
+    "أنشئ حساب في التاسع لحفظ الهدايا وعرض سجل الطلبات وإتمام الطلب بشكل أسرع.",
+  "auth.signupEyebrow": "انضم إلى في التاسع",
   "auth.signupTitle": "أنشئ حسابك",
   "auth.signupDescription":
     "احفظ بياناتك لإتمام الطلب أسرع واحتفظ بكل طلبات الهدايا في مكان واحد.",
@@ -1057,7 +1065,7 @@ const ar: Record<TranslationKey, string> = {
   "auth.noticeConfirm": "تم إنشاء الحساب. تحقق من بريدك لرابط التأكيد ثم سجّل الدخول.",
 
   "account.metaTitle": "حسابي",
-  "account.metaDescription": "ملفك الشخصي على FL Tase3، سجل الطلبات، والهدايا المحفوظة.",
+  "account.metaDescription": "ملفك الشخصي على في التاسع، سجل الطلبات، والهدايا المحفوظة.",
   "account.eyebrow": "حسابي",
   "account.setupTitle": "أكمل إعداد حسابك",
   "account.setupDescription":
@@ -1133,6 +1141,6 @@ export function getI18n(locale: Locale): Translator {
 }
 
 export function budgetLabel(locale: Locale, slug: string): string {
-  const key = `budget.${slug}` as TranslationKey;
+  const key = `budget.${slug.replace(/-/g, "")}` as TranslationKey;
   return key in en ? dictionaries[locale][key] : slug;
 }

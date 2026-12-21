@@ -5,7 +5,7 @@ import { BUDGET_TIERS, BRAND } from "@/lib/constants";
 import { getI18n, budgetLabel, localePath, type Locale } from "@/lib/i18n";
 import { localizeCategory, localizeProduct, localizeTag } from "@/lib/i18n-catalog";
 import { formatEGP } from "@/lib/utils";
-import { getBestSellers, getBudgetProducts, getFeaturedProducts } from "@/lib/data/products";
+import { getBestSellers, getBudgetProducts, getFeaturedProducts, getHeroProducts } from "@/lib/data/products";
 import { listCategories } from "@/lib/data/categories";
 import { getFacetsByKind } from "@/lib/data/tags";
 import { Hero } from "@/components/home/hero";
@@ -30,9 +30,10 @@ export default function HomePage() {
 
 export async function HomeContent({ locale }: { locale: Locale }) {
   const { t, href } = getI18n(locale);
-  const [bestSellersRaw, featuredRaw, categoriesRaw, budgetsRaw, facetsRaw] = await Promise.all([
+  const [bestSellersRaw, featuredRaw, heroRaw, categoriesRaw, budgetsRaw, facetsRaw] = await Promise.all([
     getBestSellers(8),
     getFeaturedProducts(8),
+    getHeroProducts(),
     listCategories(),
     getBudgetProducts(),
     getFacetsByKind(),
@@ -40,6 +41,7 @@ export async function HomeContent({ locale }: { locale: Locale }) {
 
   const bestSellers = bestSellersRaw.map((p) => localizeProduct(locale, p));
   const featured = featuredRaw.map((p) => localizeProduct(locale, p));
+  const heroProducts = heroRaw.map((p) => localizeProduct(locale, p));
   const categories = categoriesRaw.map((c) => localizeCategory(locale, c));
   const facets = {
     recipient: facetsRaw.recipient.map((tag) => localizeTag(locale, tag)),
@@ -66,7 +68,7 @@ export async function HomeContent({ locale }: { locale: Locale }) {
 
   return (
     <>
-      <Hero featured={[...featured, ...bestSellers].slice(0, 3)} />
+      <Hero featured={heroProducts} />
 
       <Section className="py-12 sm:py-14">
         <SectionHeading

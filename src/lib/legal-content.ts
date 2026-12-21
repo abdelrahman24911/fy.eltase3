@@ -65,7 +65,7 @@ const EN: Record<LegalSlug, LegalCopy> = {
   faq: {
     metaTitle: "FAQ",
     description:
-      "Answers about ordering, personalised gifts, delivery across Egypt, payment, tracking and returns at FL Tase3.",
+      "Answers about ordering, personalised gifts, delivery across Egypt, payment, tracking and returns at في التاسع.",
     eyebrow: "Help",
     title: "Frequently asked questions",
     intro: "The short answers to what people usually ask us before ordering.",
@@ -116,7 +116,7 @@ const EN: Record<LegalSlug, LegalCopy> = {
   shipping: {
     metaTitle: "Shipping & delivery",
     description:
-      "Delivery times, governorate fees and free-delivery threshold for FL Tase3 gift orders across Egypt.",
+      "Delivery times, governorate fees and free-delivery threshold for في التاسع gift orders across Egypt.",
     eyebrow: "Help",
     title: "Shipping & delivery",
     intro: "Hand-wrapped gifts delivered to all 27 governorates in Egypt, with clear fees before you pay.",
@@ -161,7 +161,7 @@ const EN: Record<LegalSlug, LegalCopy> = {
   returns: {
     metaTitle: "Returns",
     description:
-      "How to return or exchange an FL Tase3 gift, including the 7-day window and personalised items.",
+      "How to return or exchange a gift from في التاسع, including the 7-day window and personalised items.",
     eyebrow: "Help",
     title: "Returns & exchanges",
     intro: "If a gift is not right, tell us within 7 days of delivery and we will help you sort it out.",
@@ -179,7 +179,7 @@ const EN: Record<LegalSlug, LegalCopy> = {
       {
         heading: "How to start a return",
         blocks: [
-          p(`Message us on WhatsApp at ${BRAND.whatsappDisplay} with your order number, the item you want to return and, for damaged or wrong items, a clear photo. We will confirm whether a replacement, exchange or refund is available and explain how to send the item back.`),
+          p("Message us on WhatsApp with your order number, the item you want to return and, for damaged or wrong items, a clear photo. We will confirm whether a replacement, exchange or refund is available and explain how to send the item back."),
           p("Please do not send an item back before speaking to us, so we can give you the correct return instructions."),
         ],
       },
@@ -196,7 +196,7 @@ const EN: Record<LegalSlug, LegalCopy> = {
   contact: {
     metaTitle: "Contact us",
     description:
-      "Reach FL Tase3 on WhatsApp, Instagram or TikTok for gift questions, orders and bulk enquiries.",
+      "Reach في التاسع on WhatsApp, Instagram or TikTok for gift questions, orders and bulk enquiries.",
     eyebrow: "Help",
     title: "Contact us",
     intro: "A small team, not a call centre. WhatsApp is the fastest way to reach us.",
@@ -225,16 +225,16 @@ const EN: Record<LegalSlug, LegalCopy> = {
   privacy: {
     metaTitle: "Privacy",
     description:
-      "What information FL Tase3 collects, why we collect it and how you can ask us to correct or delete it.",
+      "What information في التاسع collects, why we collect it and how you can ask us to correct or delete it.",
     eyebrow: "Legal",
     title: "Privacy policy",
-    intro: "This policy explains what we collect when you browse or order from FL Tase3, and how we use it.",
+    intro: "This policy explains what we collect when you browse or order from في التاسع, and how we use it.",
     sections: [
       {
         heading: "What we collect",
         blocks: [
           p("When you place an order we collect the details you enter: your name, phone number, delivery address, governorate and area, optional email address, order items, gift message and any delivery notes."),
-          p("If you create an account, we store your email address and profile details, and Supabase Auth manages your sign-in credentials. If you subscribe to the newsletter, we collect the email address you submit."),
+          p("If you create an account, we store your email address and profile details. If you subscribe to the newsletter, we collect the email address you submit."),
           p("Like most websites, our hosting provider may record basic technical information such as IP address, browser type and request times for security and troubleshooting."),
         ],
       },
@@ -252,7 +252,7 @@ const EN: Record<LegalSlug, LegalCopy> = {
       {
         heading: "Who we share it with",
         blocks: [
-          p("We do not sell or rent your personal data. We share only what is needed with the services that run the store: Supabase for the database and authentication, Vercel for hosting, and our email provider for order and newsletter emails. Delivery details are shared with the person delivering your order. If you contact us on WhatsApp or Instagram, that conversation is handled by those platforms under their own policies."),
+          p("We do not sell or rent your personal data. We share only what is needed with the trusted services that run the store — our database and authentication provider, our hosting provider, and our email provider — solely to operate the shop, accounts and order emails. Delivery details are shared with the person delivering your order. If you contact us on WhatsApp or Instagram, that conversation is handled by those platforms under their own policies."),
         ],
       },
       {
@@ -264,7 +264,7 @@ const EN: Record<LegalSlug, LegalCopy> = {
       {
         heading: "Your choices",
         blocks: [
-          p(`You can ask to see, correct or delete the personal data linked to your orders or account by contacting us on WhatsApp at ${BRAND.whatsappDisplay} or on Instagram at ${BRAND.instagramHandle}. You can also ask us to remove you from the newsletter at any time using the same contacts.`),
+          p(`You can ask to see, correct or delete the personal data linked to your orders or account by contacting us on WhatsApp or on Instagram at ${BRAND.instagramHandle}. You can also ask us to remove you from the newsletter at any time using the same contacts.`),
         ],
       },
     ],
@@ -273,10 +273,10 @@ const EN: Record<LegalSlug, LegalCopy> = {
   terms: {
     metaTitle: "Terms",
     description:
-      "The terms that apply when you order gifts from FL Tase3, including payment, delivery, personalised items and returns.",
+      "The terms that apply when you order gifts from في التاسع, including payment, delivery, personalised items and returns.",
     eyebrow: "Legal",
     title: "Terms of service",
-    intro: "By using this website or placing an order with FL Tase3, you agree to these terms.",
+    intro: "By using this website or placing an order with في التاسع, you agree to these terms.",
     sections: [
       {
         heading: "Orders",
@@ -311,7 +311,7 @@ const EN: Record<LegalSlug, LegalCopy> = {
       {
         heading: "Content and intellectual property",
         blocks: [
-          p("The FL Tase3 name, logo, photographs, descriptions and website content belong to FL Tase3 or are used with permission. Please do not copy or reuse them without our written permission."),
+          p("The في التاسع name, logo, photographs, descriptions and website content belong to في التاسع or are used with permission. Please do not copy or reuse them without our written permission."),
         ],
       },
       {
@@ -328,7 +328,7 @@ const AR: Record<LegalSlug, LegalCopy> = {
   faq: {
     metaTitle: "الأسئلة الشائعة",
     description:
-      "إجابات عن الطلب، الهدايا المخصصة، التوصيل في مصر، الدفع، تتبع الطلب والإرجاع في FL Tase3.",
+      "إجابات عن الطلب، الهدايا المخصصة، التوصيل في مصر، الدفع، تتبع الطلب والإرجاع لدى في التاسع.",
     eyebrow: "المساعدة",
     title: "الأسئلة الشائعة",
     intro: "إجابات قصيرة عن أكتر الأسئلة اللي بتوصلنا قبل الطلب.",
@@ -379,7 +379,7 @@ const AR: Record<LegalSlug, LegalCopy> = {
   shipping: {
     metaTitle: "الشحن والتوصيل",
     description:
-      "مواعيد التوصيل ورسوم المحافظات وحد التوصيل المجاني لطلبات FL Tase3 في مصر.",
+      "مواعيد التوصيل ورسوم المحافظات وحد التوصيل المجاني لطلبات في التاسع في مصر.",
     eyebrow: "المساعدة",
     title: "الشحن والتوصيل",
     intro: "هدايا مغلفة يدويًا وتوصل لكل الـ 27 محافظة في مصر، برسوم واضحة قبل الدفع.",
@@ -423,7 +423,7 @@ const AR: Record<LegalSlug, LegalCopy> = {
 
   returns: {
     metaTitle: "الإرجاع",
-    description: "طريقة إرجاع أو استبدال هدية من FL Tase3، ومدة الـ 7 أيام والهدايا المخصصة.",
+    description: "طريقة إرجاع أو استبدال هدية من في التاسع، ومدة الـ 7 أيام والهدايا المخصصة.",
     eyebrow: "المساعدة",
     title: "الإرجاع والاستبدال",
     intro: "لو الهدية مش مناسبة، كلمنا خلال 7 أيام من الاستلام وهنساعدك تحلها.",
@@ -441,7 +441,7 @@ const AR: Record<LegalSlug, LegalCopy> = {
       {
         heading: "إزاي تبدأ الإرجاع",
         blocks: [
-          p(`راسلنا على واتساب ${BRAND.whatsappDisplay} برقم الطلب والمنتج اللي عايز ترجعه، ولو المنتج تالف أو غلط ابعت صورة واضحة. هنأكدلك لو فيه استبدال أو استرجاع أو استرداد ونوضح طريقة الإرجاع.`),
+          p("راسلنا على واتساب برقم الطلب والمنتج اللي عايز ترجعه، ولو المنتج تالف أو غلط ابعت صورة واضحة. هنأكدلك لو فيه استبدال أو استرجاع أو استرداد ونوضح طريقة الإرجاع."),
           p("من فضلك متبعتش المنتج قبل ما تكلمنا، عشان نديك تعليمات الإرجاع الصحيحة."),
         ],
       },
@@ -457,7 +457,7 @@ const AR: Record<LegalSlug, LegalCopy> = {
 
   contact: {
     metaTitle: "اتصل بنا",
-    description: "تواصل مع FL Tase3 على واتساب أو إنستجرام أو تيك توك لأسئلة الهدايا والطلبات وطلبات الجملة.",
+    description: "تواصل مع في التاسع على واتساب أو إنستجرام أو تيك توك لأسئلة الهدايا والطلبات وطلبات الجملة.",
     eyebrow: "المساعدة",
     title: "اتصل بنا",
     intro: "فريق صغير مش كول سنتر. واتساب أسرع طريقة توصلنا بيها.",
@@ -485,16 +485,16 @@ const AR: Record<LegalSlug, LegalCopy> = {
 
   privacy: {
     metaTitle: "الخصوصية",
-    description: "إيه البيانات اللي FL Tase3 بتجمعها، ليه بنجمعها، وإزاي تطلب تصحيحها أو حذفها.",
+    description: "إيه البيانات اللي في التاسع بتجمعها، ليه بنجمعها، وإزاي تطلب تصحيحها أو حذفها.",
     eyebrow: "قانوني",
     title: "سياسة الخصوصية",
-    intro: "السياسة دي بتوضح إيه اللي بنجمعه لما تتصفح أو تطلب من FL Tase3، وإزاي بنستخدمه.",
+    intro: "السياسة دي بتوضح إيه اللي بنجمعه لما تتصفح أو تطلب من في التاسع، وإزاي بنستخدمه.",
     sections: [
       {
         heading: "البيانات اللي بنجمعها",
         blocks: [
           p("لما تعمل طلب بنجمع البيانات اللي بتكتبها: الاسم، رقم الموبايل، عنوان التوصيل، المحافظة والمنطقة، البريد الإلكتروني لو كتبته، المنتجات المطلوبة، رسالة الهدية وأي ملاحظات توصيل."),
-          p("لو أنشأت حساب، بنحفظ بريدك الإلكتروني وبيانات ملفك الشخصي، وSupabase Auth بيدير بيانات تسجيل الدخول. ولو اشتركت في النشرة البريدية، بنجمع البريد اللي بعته."),
+          p("لو أنشأت حساب، بنحفظ بريدك الإلكتروني وبيانات ملفك الشخصي. ولو اشتركت في النشرة البريدية، بنجمع البريد اللي بعته."),
           p("زي معظم المواقع، مزود الاستضافة ممكن يسجل معلومات فنية أساسية زي عنوان IP ونوع المتصفح ووقت الطلب للأمان وحل المشاكل."),
         ],
       },
@@ -512,7 +512,7 @@ const AR: Record<LegalSlug, LegalCopy> = {
       {
         heading: "مين بنشارك البيانات معاه",
         blocks: [
-          p("إحنا مش بنبيع أو بنأجر بياناتك الشخصية. بنشارك بس اللي محتاجه الخدمات اللي بتشغل المتجر: Supabase لقاعدة البيانات وتسجيل الدخول، Vercel للاستضافة، ومزود البريد لإيميلات الطلبات والنشرة. بيانات التوصيل بتتشارك مع اللي بيوصل طلبك. ولو تواصلت معانا على واتساب أو إنستجرام، المحادثة بتتم على المنصات دي حسب سياساتهم."),
+          p("إحنا مش بنبيع أو بنأجر بياناتك الشخصية. بنشارك بس اللي محتاجه الخدمات الموثوقة اللي بتشغل المتجر — مزود قاعدة البيانات وتسجيل الدخول، ومزود الاستضافة، ومزود البريد لإيميلات الطلبات والنشرة — ولهذه الأغراض فقط. بيانات التوصيل بتتشارك مع اللي بيوصل طلبك. ولو تواصلت معانا على واتساب أو إنستجرام، المحادثة بتتم على المنصات دي حسب سياساتهم."),
         ],
       },
       {
@@ -524,7 +524,7 @@ const AR: Record<LegalSlug, LegalCopy> = {
       {
         heading: "اختياراتك",
         blocks: [
-          p(`تقدر تطلب تشوف أو تصحح أو تمسح البيانات الشخصية المرتبطة بطلباتك أو حسابك بالتواصل معانا على واتساب ${BRAND.whatsappDisplay} أو إنستجرام ${BRAND.instagramHandle}. وتقدر كمان تطلب إزالة بريدك من النشرة البريدية في أي وقت بنفس الوسائل.`),
+          p(`تقدر تطلب تشوف أو تصحح أو تمسح البيانات الشخصية المرتبطة بطلباتك أو حسابك بالتواصل معانا على واتساب أو إنستجرام ${BRAND.instagramHandle}. وتقدر كمان تطلب إزالة بريدك من النشرة البريدية في أي وقت بنفس الوسائل.`),
         ],
       },
     ],
@@ -532,10 +532,10 @@ const AR: Record<LegalSlug, LegalCopy> = {
 
   terms: {
     metaTitle: "الشروط",
-    description: "الشروط اللي بتنطبق لما تطلب هدايا من FL Tase3، بما فيها الدفع والتوصيل والتخصيص والإرجاع.",
+    description: "الشروط اللي بتنطبق لما تطلب هدايا من في التاسع، بما فيها الدفع والتوصيل والتخصيص والإرجاع.",
     eyebrow: "قانوني",
     title: "شروط الخدمة",
-    intro: "باستخدامك للموقع أو تقديم طلب لـ FL Tase3، إنت بتوافق على الشروط دي.",
+    intro: "باستخدامك للموقع أو تقديم طلب إلى في التاسع، إنت بتوافق على الشروط دي.",
     sections: [
       {
         heading: "الطلبات",
@@ -570,7 +570,7 @@ const AR: Record<LegalSlug, LegalCopy> = {
       {
         heading: "المحتوى والملكية الفكرية",
         blocks: [
-          p("اسم FL Tase3 والشعار والصور والأوصاف ومحتوى الموقع ملك FL Tase3 أو مستخدمة بإذن. من فضلك متنسخش أو تعيد استخدامها من غير إذن كتابي مننا."),
+          p("اسم في التاسع والشعار والصور والأوصاف ومحتوى الموقع ملك في التاسع أو مستخدمة بإذن. من فضلك متنسخش أو تعيد استخدامها من غير إذن كتابي مننا."),
         ],
       },
       {

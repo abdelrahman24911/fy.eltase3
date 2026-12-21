@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     template: `%s · ${BRAND.name}`,
   },
   description:
-    "FL Tase3 استوديو هدايا مصري: صناديق هدايا مختارة، تذكارات مخصصة وتوصيل لكل أنحاء مصر.",
+    "في التاسع استوديو هدايا مصري: صناديق هدايا مختارة، تذكارات مخصصة وتوصيل لكل أنحاء مصر.",
   applicationName: BRAND.name,
   openGraph: {
     type: "website",
