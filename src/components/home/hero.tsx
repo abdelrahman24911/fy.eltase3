@@ -83,6 +83,7 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
               >
                 <ProductImage
                   path={lead.images[0]?.storage_path ?? null}
+                  slug={lead.slug}
                   alt={lead.name}
                   caption={lead.name}
                   sizes="(max-width: 1024px) 50vw, 30vw"
@@ -108,6 +109,7 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
                 >
                   <ProductImage
                     path={product.images[0]?.storage_path ?? null}
+                    slug={product.slug}
                     alt={product.name}
                     caption={product.name}
                     sizes="(max-width: 1024px) 25vw, 15vw"

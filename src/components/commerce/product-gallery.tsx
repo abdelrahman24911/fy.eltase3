@@ -6,7 +6,15 @@ import { useLocale } from "@/components/locale-provider";
 import type { ProductImage as ProductImageRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function ProductGallery({ images, name }: { images: ProductImageRow[]; name: string }) {
+export function ProductGallery({
+  images,
+  name,
+  slug,
+}: {
+  images: ProductImageRow[];
+  name: string;
+  slug: string;
+}) {
   const { t } = useLocale();
   const [active, setActive] = React.useState(0);
   const hasMany = images.length > 1;
@@ -17,6 +25,7 @@ export function ProductGallery({ images, name }: { images: ProductImageRow[]; na
       <div className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         <ProductImage
           path={current?.storage_path ?? null}
+          slug={slug}
           alt={current?.alt_text ?? name}
           caption={name}
           sizes="(max-width: 1024px) 100vw, 45vw"
@@ -43,6 +52,7 @@ export function ProductGallery({ images, name }: { images: ProductImageRow[]; na
               >
                 <ProductImage
                   path={image.storage_path}
+                  slug={slug}
                   alt={image.alt_text ?? t("product.thumbnail", { name, index: index + 1 })}
                   caption={name}
                   sizes="80px"

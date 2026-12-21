@@ -98,7 +98,7 @@ export async function ProductContent({ slug, locale }: { slug: string; locale: L
 
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <ProductGallery images={product.images} name={product.name} />
+          <ProductGallery images={product.images} name={product.name} slug={product.slug} />
         </div>
 
         <div>

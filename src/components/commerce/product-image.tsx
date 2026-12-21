@@ -5,10 +5,12 @@ import Image from "next/image";
 import { Gift } from "lucide-react";
 import { cn, truncate } from "@/lib/utils";
 import { BUCKETS, placeholderHue, storageUrl, type BucketName } from "@/lib/storage";
+import { localProductImage } from "@/lib/local-product-images";
 
 interface ProductImageProps {
   /** Supabase Storage path. `null` renders the designed placeholder. */
   path?: string | null;
+  slug?: string | null;
   alt: string;
   bucket?: BucketName;
   className?: string;
@@ -19,11 +21,13 @@ interface ProductImageProps {
 }
 
 /**
- * Product imagery. The seed ships without photos on purpose, so every grid
- * falls back to a deterministic, on-brand placeholder instead of a broken box.
+ * Product imagery. Uploaded catalogue images win; products without one fall
+ * back to a bundled shop photo, then to a deterministic on-brand placeholder
+ * instead of a broken box.
  */
 export function ProductImage({
   path,
+  slug,
   alt,
   bucket = BUCKETS.products,
   className,
@@ -32,7 +36,7 @@ export function ProductImage({
   caption,
 }: ProductImageProps) {
   const [failed, setFailed] = React.useState(false);
-  const src = failed ? null : storageUrl(bucket, path);
+  const src = failed ? null : (storageUrl(bucket, path) ?? localProductImage(slug));
 
   if (!src) {
     return <ImagePlaceholder label={caption ?? alt} className={className} />;

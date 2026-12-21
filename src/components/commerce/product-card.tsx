@@ -41,6 +41,7 @@ export function ProductCard({
         <div className="relative overflow-hidden rounded-card border border-border bg-surface shadow-hairline transition-shadow duration-200 group-hover:shadow-card">
           <ProductImage
             path={product.images[0]?.storage_path ?? null}
+            slug={product.slug}
             alt={product.images[0]?.alt_text ?? product.name}
             caption={product.name}
             sizes={sizes}

@@ -44,6 +44,7 @@ export function CartView() {
               >
                 <ProductImage
                   path={line.imageUrl}
+                  slug={line.slug}
                   alt={line.name}
                   caption={line.name}
                   sizes="96px"
