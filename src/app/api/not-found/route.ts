@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getI18n } from "@/lib/i18n";
+import { getI18n, isLocale, type Locale } from "@/lib/i18n";
 
 const COLORS = {
   background: "#fbf7f4",
@@ -10,15 +10,25 @@ const COLORS = {
   primary: "#b4234f",
 };
 
-export async function GET() {
-  const { t } = getI18n("ar");
+function escapeHtml(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+export async function GET(request: Request) {
+  const rawLocale = new URL(request.url).searchParams.get("locale") ?? "ar";
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : "ar";
+  const { t } = getI18n(locale);
+  const dir = locale === "ar" ? "rtl" : "ltr";
+  const homeHref = locale === "ar" ? "/ar" : "/";
+  const shopHref = locale === "ar" ? "/ar/shop" : "/shop";
+  const pageTitle = locale === "ar" ? "الصفحة غير موجودة" : "Page not found";
   const html = `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="${locale}" dir="${dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>الصفحة غير موجودة · FL Tase3</title>
+<title>${pageTitle} · FL Tase3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:${COLORS.background};color:${COLORS.foreground};font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-align:center}
@@ -37,13 +47,13 @@ a.secondary:hover{border-color:${COLORS.primary};color:${COLORS.primary}}
 </head>
 <body>
 <main>
-<p class="code">${t("notFound.code")}</p>
-<p class="eyebrow">${t("notFound.eyebrow")}</p>
-<h1>${t("notFound.title")}</h1>
-<p>${t("notFound.description")}</p>
+<p class="code">${escapeHtml(t("notFound.code"))}</p>
+<p class="eyebrow">${escapeHtml(t("notFound.eyebrow"))}</p>
+<h1>${escapeHtml(t("notFound.title"))}</h1>
+<p>${escapeHtml(t("notFound.description"))}</p>
 <div class="actions">
-<a class="primary" href="/ar">${t("notFound.home")}</a>
-<a class="secondary" href="/ar/shop">${t("notFound.shop")}</a>
+<a class="primary" href="${homeHref}">${escapeHtml(t("notFound.home"))}</a>
+<a class="secondary" href="${shopHref}">${escapeHtml(t("notFound.shop"))}</a>
 </div>
 </main>
 </body>

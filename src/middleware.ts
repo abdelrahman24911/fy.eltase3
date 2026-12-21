@@ -25,10 +25,7 @@ const PRODUCT_PATH = /^\/product\/([^/]+)$/;
 const productCache = new Map<string, { exists: boolean; expiresAt: number }>();
 
 function notFoundResponse(request: NextRequest, locale: "en" | "ar") {
-  if (locale === "ar") {
-    return NextResponse.rewrite(new URL("/api/not-found?locale=ar", request.url));
-  }
-  return NextResponse.rewrite(new URL("/_not-found", request.url));
+  return NextResponse.rewrite(new URL(`/api/not-found?locale=${locale}`, request.url));
 }
 
 /**
