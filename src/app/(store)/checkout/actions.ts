@@ -2,6 +2,8 @@
 
 import { after } from "next/server";
 import { checkoutSchema } from "@/lib/checkout";
+import { getI18n, type Locale, type TranslationKey } from "@/lib/i18n";
+import { localizeProductName } from "@/lib/i18n-catalog";
 import { createOrder } from "@/lib/data/orders";
 import { getCheckoutLines } from "@/lib/data/products";
 import { dispatchNotifications } from "@/lib/notifications/dispatch";
@@ -17,6 +19,7 @@ export type PlaceOrderInput = {
   delivery_notes?: string;
   gift_message?: string;
   payment_method: "cash_on_delivery" | "card";
+  locale?: Locale;
 };
 
 export type PlaceOrderResult =
@@ -26,11 +29,33 @@ export type PlaceOrderResult =
     }
   | { ok: false; error: string };
 
+const FIELD_ERROR_KEYS: Record<string, TranslationKey> = {
+  items: "checkout.errorCart",
+  full_name: "checkout.errorName",
+  phone: "checkout.errorPhone",
+  email: "checkout.errorEmail",
+  governorate: "checkout.errorGovernorate",
+  area: "checkout.errorArea",
+  delivery_address: "checkout.errorAddress",
+  payment_method: "checkout.errorPayment",
+};
+
+const ORDER_ERROR_KEYS: Record<string, TranslationKey> = {
+  "Your cart is empty.": "checkout.errorCart",
+  "Please enter the recipient full name.": "checkout.errorName",
+  "Please enter a valid phone number.": "checkout.errorPhone",
+  "Please choose a governorate.": "checkout.errorGovernorate",
+  "Please enter a delivery address.": "checkout.errorAddress",
+};
+
 export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
-  const parsed = checkoutSchema.safeParse(input);
+  const { locale = "en", ...orderInput } = input;
+  const { t } = getI18n(locale);
+
+  const parsed = checkoutSchema.safeParse(orderInput);
   if (!parsed.success) {
-    const first = parsed.error.issues[0];
-    return { ok: false, error: first?.message ?? "Please check your details." };
+    const field = String(parsed.error.issues[0]?.path[0] ?? "");
+    return { ok: false, error: t(FIELD_ERROR_KEYS[field] ?? "checkout.errorGeneric") };
   }
 
   const {
@@ -51,14 +76,17 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
 
   for (const item of items) {
     const product = snapshot[item.product_id];
-    if (!product) return { ok: false, error: "One of your items is no longer available." };
-    if (!product.is_active)
-      return { ok: false, error: `${product.name} is no longer available.` };
-    if (item.quantity > product.stock_quantity)
+    if (!product) return { ok: false, error: t("checkout.errorUnavailable") };
+    const name = localizeProductName(locale, product.slug, product.name);
+    if (!product.is_active) {
+      return { ok: false, error: t("checkout.errorInactive", { name }) };
+    }
+    if (item.quantity > product.stock_quantity) {
       return {
         ok: false,
-        error: `Only ${product.stock_quantity} in stock for “${product.name}”.`,
+        error: t("checkout.errorStock", { count: product.stock_quantity, name }),
       };
+    }
   }
 
   // Delivery fee and payment status are derived server-side inside the
@@ -89,19 +117,15 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   } catch (error) {
     return {
       ok: false,
-      error: error instanceof Error ? cleanOrderError(error.message) : "Could not place your order.",
+      error:
+        error instanceof Error
+          ? cleanOrderError(error.message, t)
+          : t("checkout.errorGeneric"),
     };
   }
 }
 
-function cleanOrderError(message: string): string {
-  const friendly: Record<string, string> = {
-    "Your cart is empty.": "Your cart is empty.",
-    "Please enter the recipient full name.": "Please enter your full name.",
-    "Please enter a valid phone number.": "Please enter a valid phone number.",
-    "Please choose a governorate.": "Please choose a governorate.",
-    "Please enter a delivery address.": "Please enter a delivery address.",
-  };
-  const generic = "That item is not available right now.";
-  return friendly[message] ?? generic;
+function cleanOrderError(message: string, t: (key: TranslationKey) => string): string {
+  const key = ORDER_ERROR_KEYS[message];
+  return key ? t(key) : t("checkout.errorGeneric");
 }

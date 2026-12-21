@@ -1,11 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { BUDGET_TIERS } from "@/lib/constants";
+import { budgetLabel } from "@/lib/i18n";
 import type { TagKind } from "@/lib/types";
 import type { CategoryWithCount } from "@/lib/data/categories";
 import type { FacetTag } from "@/lib/data/tags";
 import { cn } from "@/lib/utils";
 import { shopHref, shopParams, type ShopParams } from "@/lib/shop-params";
+import { useLocale } from "@/components/locale-provider";
 
 export interface FilterPanelProps {
   params: ShopParams;
@@ -22,9 +26,10 @@ export function FilterPanel({
   onNavigate,
   className,
 }: FilterPanelProps) {
+  const { t, locale, href } = useLocale();
   return (
     <div className={cn("space-y-7", className)}>
-      <FilterGroup title="Category" active={params.category !== ""}>
+      <FilterGroup title={t("shop.filterCategory")} active={params.category !== ""}>
         {categories.map((category) => (
           <FilterRow
             key={category.slug}
@@ -35,13 +40,14 @@ export function FilterPanel({
               shopParams(params, {
                 category: params.category === category.slug ? "" : category.slug,
               }),
+              locale,
             )}
             onNavigate={onNavigate}
           />
         ))}
       </FilterGroup>
 
-      <FilterGroup title="Who is it for?" active={params.recipient !== ""}>
+      <FilterGroup title={t("shop.filterWho")} active={params.recipient !== ""}>
         {facets.recipient.map((tag) => (
           <FilterRow
             key={tag.slug}
@@ -50,13 +56,14 @@ export function FilterPanel({
             selected={params.recipient === tag.slug}
             href={shopHref(
               shopParams(params, { recipient: params.recipient === tag.slug ? "" : tag.slug }),
+              locale,
             )}
             onNavigate={onNavigate}
           />
         ))}
       </FilterGroup>
 
-      <FilterGroup title="Occasion" active={params.occasion !== ""}>
+      <FilterGroup title={t("shop.filterOccasion")} active={params.occasion !== ""}>
         {facets.occasion.map((tag) => (
           <FilterRow
             key={tag.slug}
@@ -65,13 +72,14 @@ export function FilterPanel({
             selected={params.occasion === tag.slug}
             href={shopHref(
               shopParams(params, { occasion: params.occasion === tag.slug ? "" : tag.slug }),
+              locale,
             )}
             onNavigate={onNavigate}
           />
         ))}
       </FilterGroup>
 
-      <FilterGroup title="Vibe" active={params.vibe !== ""}>
+      <FilterGroup title={t("shop.filterVibe")} active={params.vibe !== ""}>
         {facets.vibe.map((tag) => (
           <FilterRow
             key={tag.slug}
@@ -80,20 +88,22 @@ export function FilterPanel({
             selected={params.vibe === tag.slug}
             href={shopHref(
               shopParams(params, { vibe: params.vibe === tag.slug ? "" : tag.slug }),
+              locale,
             )}
             onNavigate={onNavigate}
           />
         ))}
       </FilterGroup>
 
-      <FilterGroup title="Budget" active={params.budget !== ""}>
+      <FilterGroup title={t("shop.filterBudget")} active={params.budget !== ""}>
         {BUDGET_TIERS.map((tier) => (
           <FilterRow
             key={tier.slug}
-            label={tier.label}
+            label={budgetLabel(locale, tier.slug)}
             selected={params.budget === tier.slug}
             href={shopHref(
               shopParams(params, { budget: params.budget === tier.slug ? "" : tier.slug }),
+              locale,
             )}
             onNavigate={onNavigate}
           />
@@ -101,11 +111,11 @@ export function FilterPanel({
       </FilterGroup>
 
       <Link
-        href="/shop"
+        href={href("/shop")}
         className="inline-flex items-center gap-1.5 text-sm font-bold text-primary transition-colors hover:text-primary-hover"
       >
         <X className="size-4" aria-hidden />
-        Clear all filters
+        {t("shop.clearFilters")}
       </Link>
     </div>
   );

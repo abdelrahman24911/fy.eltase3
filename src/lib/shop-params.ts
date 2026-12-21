@@ -1,13 +1,13 @@
 import { BUDGET_TIERS } from "@/lib/constants";
+import { localePath, type Locale, type TranslationKey } from "@/lib/i18n";
 import type { ProductSort } from "@/lib/data/products";
 
-export const SORT_OPTIONS: { value: ProductSort; label: string }[] = [
-  { value: "featured", label: "Featured" },
-  { value: "newest", label: "Newest" },
-  { value: "best-selling", label: "Best selling" },
-  { value: "price-asc", label: "Price: low to high" },
-  { value: "price-desc", label: "Price: high to low" },
-  { value: "rating", label: "Top rated" },
+export const SORT_OPTIONS: { value: ProductSort; key: TranslationKey }[] = [
+  { value: "featured", key: "shop.sortFeatured" },
+  { value: "newest", key: "shop.sortNewest" },
+  { value: "best-selling", key: "shop.sortBestSelling" },
+  { value: "price-asc", key: "shop.sortPriceAsc" },
+  { value: "price-desc", key: "shop.sortPriceDesc" },
 ];
 
 const SORT_VALUES = new Set<string>(SORT_OPTIONS.map((option) => option.value));
@@ -51,7 +51,7 @@ export function shopParams(params: ShopParams, patch: Partial<ShopParams> = {}):
   return { ...params, page: 1, ...patch };
 }
 
-export function shopHref(params: Partial<ShopParams> = {}): string {
+export function shopHref(params: Partial<ShopParams> = {}, locale: Locale = "en"): string {
   const search = new URLSearchParams();
 
   const entries: [string, string][] = [
@@ -70,7 +70,11 @@ export function shopHref(params: Partial<ShopParams> = {}): string {
   }
 
   const query = search.toString();
-  return query ? `/shop?${query}` : "/shop";
+  return localePath(locale, query ? `/shop?${query}` : "/shop");
+}
+
+export function clearAllShopHref(locale: Locale = "en"): string {
+  return localePath(locale, "/shop");
 }
 
 export interface FilterChip {
@@ -81,17 +85,24 @@ export interface FilterChip {
 
 export function activeChips(
   params: ShopParams,
-  labels: { categories: Record<string, string>; tags: Record<string, string> },
+  labels: { categories: Record<string, string>; tags: Record<string, string>; budgets: Record<string, string> },
+  locale: Locale = "en",
 ): FilterChip[] {
   const chips: FilterChip[] = [];
 
-  if (params.q) chips.push({ key: "q", label: `“${params.q}”`, href: shopHref(shopParams(params, { q: "" })) });
+  if (params.q) {
+    chips.push({
+      key: "q",
+      label: `“${params.q}”`,
+      href: shopHref(shopParams(params, { q: "" }), locale),
+    });
+  }
 
   if (params.category) {
     chips.push({
       key: "category",
       label: labels.categories[params.category] ?? params.category,
-      href: shopHref(shopParams(params, { category: "" })),
+      href: shopHref(shopParams(params, { category: "" }), locale),
     });
   }
 
@@ -101,7 +112,7 @@ export function activeChips(
     chips.push({
       key: kind,
       label: labels.tags[slug] ?? slug,
-      href: shopHref(shopParams(params, { [kind]: "" })),
+      href: shopHref(shopParams(params, { [kind]: "" }), locale),
     });
   }
 
@@ -109,15 +120,13 @@ export function activeChips(
     const tier = BUDGET_TIERS.find((candidate) => candidate.slug === params.budget);
     chips.push({
       key: "budget",
-      label: tier?.label ?? params.budget,
-      href: shopHref(shopParams(params, { budget: "" })),
+      label: labels.budgets[params.budget] ?? tier?.label ?? params.budget,
+      href: shopHref(shopParams(params, { budget: "" }), locale),
     });
   }
 
   return chips;
 }
-
-export const CLEAR_ALL_HREF = "/shop";
 
 export function activeFilterCount(params: ShopParams): number {
   return [params.q, params.category, params.recipient, params.occasion, params.vibe, params.budget]

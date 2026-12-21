@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { CheckCircle2, PackageCheck, Receipt } from "lucide-react";
+import { useLocale } from "@/components/locale-provider";
 import { formatEGP } from "@/lib/utils";
 
 const LAST_ORDER_KEY = "fltase3.lastOrder.v1";
@@ -45,6 +46,7 @@ function subscribeNoop() {
 }
 
 export function ConfirmationView() {
+  const { t, href } = useLocale();
   const order = React.useSyncExternalStore(
     subscribeNoop,
     readLastOrder,
@@ -57,16 +59,13 @@ export function ConfirmationView() {
         <div className="mx-auto grid size-14 place-items-center rounded-full bg-surface-muted">
           <PackageCheck className="size-7 text-muted-foreground" aria-hidden />
         </div>
-        <h2 className="mt-4 text-lg font-extrabold text-foreground">No recent order found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          If you just placed an order, it&apos;s saved in this browser. Otherwise browse the shop for
-          your next gift.
-        </p>
+        <h2 className="mt-4 text-lg font-extrabold text-foreground">{t("confirmation.emptyTitle")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("confirmation.emptyDescription")}</p>
         <Link
-          href="/shop"
+          href={href("/shop")}
           className="mt-6 inline-flex items-center justify-center rounded-pill bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-primary/90"
         >
-          Keep shopping
+          {t("confirmation.keepShopping")}
         </Link>
       </div>
     );
@@ -79,38 +78,35 @@ export function ConfirmationView() {
           <CheckCircle2 className="size-9" aria-hidden />
         </div>
         <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-foreground">
-          Order placed — thank you!
+          {t("confirmation.placedTitle")}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Your gift is being prepared. We&apos;ll call <strong>{order.phone}</strong> before
-          delivery.
+          {t("confirmation.placedDescription", { phone: order.phone })}
         </p>
 
         <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Order number
+          {t("confirmation.orderNumber")}
         </p>
         <p className="mt-1 text-3xl font-extrabold tracking-tight text-primary">
           {order.order_number}
         </p>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Keep this number handy — you&apos;ll use it to track your gift.
-        </p>
+        <p className="mt-2 text-xs text-muted-foreground">{t("confirmation.keepNumber")}</p>
 
-        <dl className="mx-auto mt-6 max-w-xs space-y-2.5 border-t border-border pt-5 text-left text-sm">
+        <dl className="mx-auto mt-6 max-w-xs space-y-2.5 border-t border-border pt-5 text-start text-sm">
           <div className="flex justify-between">
             <dt className="flex items-center gap-1.5 text-muted-foreground">
-              <Receipt className="size-4" aria-hidden /> Subtotal
+              <Receipt className="size-4" aria-hidden /> {t("confirmation.subtotal")}
             </dt>
             <dd className="font-semibold tabular-nums">{formatEGP(order.subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Delivery</dt>
+            <dt className="text-muted-foreground">{t("confirmation.delivery")}</dt>
             <dd className="font-semibold tabular-nums">
-              {order.delivery_fee === 0 ? "FREE" : formatEGP(order.delivery_fee)}
+              {order.delivery_fee === 0 ? t("common.free") : formatEGP(order.delivery_fee)}
             </dd>
           </div>
           <div className="flex justify-between border-t border-border pt-3">
-            <dt className="font-bold text-foreground">Total</dt>
+            <dt className="font-bold text-foreground">{t("confirmation.total")}</dt>
             <dd className="text-lg font-extrabold tabular-nums text-foreground">
               {formatEGP(order.total)}
             </dd>
@@ -118,15 +114,16 @@ export function ConfirmationView() {
         </dl>
 
         <p className="mt-6 rounded-md bg-surface-muted px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-          {order.delivery_fee > 0 ? "You'll pay" : "Nothing to pay now"} — this order is{" "}
-          <strong>cash on delivery</strong>. A confirmation is also on its way by phone.
+          {order.delivery_fee > 0
+            ? t("confirmation.payOnDelivery", { amount: formatEGP(order.total) })
+            : t("confirmation.nothingToPay")}
         </p>
 
         <Link
-          href="/shop"
+          href={href("/shop")}
           className="mt-6 inline-flex items-center justify-center rounded-pill bg-primary px-8 py-3 text-sm font-bold text-white hover:bg-primary/90"
         >
-          Continue shopping
+          {t("confirmation.continue")}
         </Link>
       </div>
     </div>

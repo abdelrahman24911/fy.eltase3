@@ -2,6 +2,7 @@
 
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/locale-provider";
 
 export function Quantity({
   value,
@@ -20,6 +21,7 @@ export function Quantity({
   className?: string;
   size?: "sm" | "md";
 }) {
+  const { t } = useLocale();
   const clamp = (next: number) => Math.min(max, Math.max(min, next));
 
   return (
@@ -31,11 +33,11 @@ export function Quantity({
         className,
       )}
       role="group"
-      aria-label="Quantity"
+      aria-label={t("common.quantity")}
     >
       <button
         type="button"
-        aria-label="Decrease quantity"
+        aria-label={t("common.decreaseQuantity")}
         disabled={disabled || value <= min}
         onClick={() => onChange(clamp(value - 1))}
         className={cn(
@@ -56,7 +58,7 @@ export function Quantity({
       </output>
       <button
         type="button"
-        aria-label="Increase quantity"
+        aria-label={t("common.increaseQuantity")}
         disabled={disabled || value >= max}
         onClick={() => onChange(clamp(value + 1))}
         className={cn(

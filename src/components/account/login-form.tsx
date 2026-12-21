@@ -1,15 +1,16 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
 import { useActionState } from "react";
 import { LockKeyhole, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { useLocale } from "@/components/locale-provider";
 import type { AuthState } from "@/app/(store)/login/actions";
 import { loginWithPassword } from "@/app/(store)/login/actions";
 
 export function LoginForm() {
+  const { t, href, locale } = useLocale();
   const [state, formAction, pending] = useActionState<AuthState, FormData>(
     loginWithPassword,
     null,
@@ -17,17 +18,18 @@ export function LoginForm() {
 
   return (
     <form action={formAction} noValidate className="rounded-card border border-border bg-surface p-6 shadow-hairline sm:p-8">
+      <input type="hidden" name="locale" value={locale} />
       <div className="space-y-4">
-        <Field label="Email" htmlFor="email" required>
+        <Field label={t("auth.email")} htmlFor="email" required>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" className="pl-10" required autoFocus />
+            <Mail className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input id="email" name="email" type="email" autoComplete="email" placeholder={t("checkout.emailPlaceholder")} className="ps-10" required autoFocus />
           </div>
         </Field>
-        <Field label="Password" htmlFor="password" required>
+        <Field label={t("auth.password")} htmlFor="password" required>
           <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input id="password" name="password" type="password" autoComplete="current-password" placeholder="••••••••" className="pl-10" required />
+            <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input id="password" name="password" type="password" autoComplete="current-password" placeholder="••••••••" className="ps-10" required />
           </div>
         </Field>
       </div>
@@ -44,13 +46,13 @@ export function LoginForm() {
       ) : null}
 
       <Button type="submit" className="mt-5 w-full" size="lg" disabled={pending}>
-        {pending ? "Signing in…" : "Sign in"}
+        {pending ? t("auth.signingIn") : t("auth.signIn")}
       </Button>
 
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        New here?{" "}
-        <Link href="/signup" className="font-bold text-primary hover:underline">
-          Create an account
+        {t("auth.newHere")}{" "}
+        <Link href={href("/signup")} className="font-bold text-primary hover:underline">
+          {t("auth.createAccount")}
         </Link>
       </p>
     </form>

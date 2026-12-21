@@ -7,12 +7,14 @@ import { SORT_OPTIONS, activeFilterCount } from "@/lib/shop-params";
 import type { ProductSort } from "@/lib/data/products";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { useLocale } from "@/components/locale-provider";
 
 export { activeFilterCount };
 
 export function SortSelect({ value }: { value: ProductSort }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t, href } = useLocale();
 
   const onChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const next = new URLSearchParams(searchParams.toString());
@@ -21,28 +23,28 @@ export function SortSelect({ value }: { value: ProductSort }) {
     else next.set("sort", sort);
     next.delete("page");
     const query = next.toString();
-    router.replace(query ? `/shop?${query}` : "/shop");
+    router.replace(href(query ? `/shop?${query}` : "/shop"));
   };
 
   return (
     <div className="relative">
       <label htmlFor="shop-sort" className="sr-only">
-        Sort products
+        {t("shop.sortLabel")}
       </label>
       <select
         id="shop-sort"
         value={value}
         onChange={onChange}
-        className="h-10 w-full appearance-none rounded-pill border border-border-strong bg-surface py-0 pl-4 pr-9 text-sm font-semibold text-foreground transition-colors focus:border-primary focus:outline-none"
+        className="h-10 w-full appearance-none rounded-pill border border-border-strong bg-surface py-0 ps-4 pe-9 text-sm font-semibold text-foreground transition-colors focus:border-primary focus:outline-none"
       >
         {SORT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            {t(option.key)}
           </option>
         ))}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
         aria-hidden
       />
     </div>
@@ -57,12 +59,13 @@ export function FiltersButton({
   panel: React.ReactNode;
 }) {
   const [open, setOpen] = React.useState(false);
+  const { t } = useLocale();
 
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <SlidersHorizontal className="size-4" aria-hidden />
-        Filters
+        {t("shop.filtersButton")}
         {activeCount > 0 ? (
           <span className="grid min-w-5 place-items-center rounded-pill bg-primary px-1.5 text-[11px] font-bold leading-5 text-white">
             {activeCount}
@@ -70,8 +73,8 @@ export function FiltersButton({
         ) : null}
       </Button>
 
-      <Dialog open={open} onClose={() => setOpen(false)} title="Filters" size="md">
-        <div className="max-h-[70vh] overflow-y-auto pr-1">{panel}</div>
+      <Dialog open={open} onClose={() => setOpen(false)} title={t("shop.filtersTitle")} size="md">
+        <div className="max-h-[70vh] overflow-y-auto pe-1">{panel}</div>
       </Dialog>
     </>
   );

@@ -1,15 +1,19 @@
+"use client";
+
 import Image from "next/image";
 import { MessageCircle, RotateCcw, Truck } from "lucide-react";
 import { BRAND, FREE_DELIVERY_THRESHOLD } from "@/lib/constants";
 import { formatEGP } from "@/lib/utils";
-
-const messages = [
-  { icon: Truck, text: `Free delivery over ${formatEGP(FREE_DELIVERY_THRESHOLD)}` },
-  { icon: RotateCcw, text: "7-day easy returns" },
-  { icon: MessageCircle, text: `Order on WhatsApp: ${BRAND.whatsappDisplay}` },
-];
+import { useLocale } from "@/components/locale-provider";
 
 export function AnnouncementBar() {
+  const { t } = useLocale();
+  const messages = [
+    { icon: Truck, text: t("announcement.freeOver", { amount: formatEGP(FREE_DELIVERY_THRESHOLD) }) },
+    { icon: RotateCcw, text: t("announcement.easyReturns") },
+    { icon: MessageCircle, text: t("announcement.orderWhatsapp", { phone: BRAND.whatsappDisplay }) },
+  ];
+
   return (
     <div className="bg-foreground text-white/90">
       <div className="container-page flex h-9 items-center justify-center overflow-hidden">
@@ -34,6 +38,7 @@ export function AnnouncementBar() {
 }
 
 export function BrandMark() {
+  const { t } = useLocale();
   return (
     <span className="flex items-center gap-2.5">
       <Image
@@ -49,7 +54,9 @@ export function BrandMark() {
         <span className="text-[17px] font-extrabold tracking-[-0.03em] text-foreground">
           Tase3
         </span>
-        <span className="eyebrow mt-0.5 text-[9px] text-muted-foreground">Gift Studio</span>
+        <span className="eyebrow mt-0.5 text-[9px] text-muted-foreground">
+          {t("brand.studio")}
+        </span>
       </span>
     </span>
   );

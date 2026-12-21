@@ -9,18 +9,21 @@
 begin;
 
 -- ---------------------------------------------------------------------------
--- categories (8)
+-- categories (9)
 -- ---------------------------------------------------------------------------
 insert into public.categories (id, name, slug, description, sort_order, is_active) values
-  ('11111111-1111-1111-1111-000000000001', 'For Her',       'for-her',        'Thoughtful picks she will actually use.',        1, true),
-  ('11111111-1111-1111-1111-000000000002', 'For Him',       'for-him',        'Gifts that do not end up in a drawer.',          2, true),
-  ('11111111-1111-1111-1111-000000000003', 'Your Person',   'your-person',    'For the one who already has everything.',        3, true),
-  ('11111111-1111-1111-1111-000000000004', 'Birthday',      'birthday',       'Make their day feel like a whole event.',        4, true),
-  ('11111111-1111-1111-1111-000000000005', 'Graduation',    'graduation',     'They made it. Say it properly.',                 5, true),
-  ('11111111-1111-1111-1111-000000000006', 'Just Because',  'just-because',   'No reason is the best reason.',                  6, true),
-  ('11111111-1111-1111-1111-000000000007', 'Boxes & Hampers','boxes-hampers', 'Curated boxes, ready to be handed over.',        7, true),
-  ('11111111-1111-1111-1111-000000000008', 'Personalized',  'personalized',   'With their name on it. Instant favourite.',      8, true)
-on conflict (id) do nothing;
+  ('11111111-1111-1111-1111-000000000001', 'Ramadan 2027', 'ramadan-2027', 'Lanterns, dates and ready-to-give Ramadan hampers.', 1, true),
+  ('11111111-1111-1111-1111-000000000002', 'Winter', 'winter', 'Warm mugs, scarves and cosy boxes for cold nights.', 2, true),
+  ('11111111-1111-1111-1111-000000000003', 'Disney', 'disney', 'Character gifts for Disney fans of every age.', 3, true),
+  ('11111111-1111-1111-1111-000000000004', 'Stitch', 'stitch', 'Soft, mischievous Stitch favourites.', 4, true),
+  ('11111111-1111-1111-1111-000000000005', 'Zootopia', 'zootopia', 'Judy, Nick and Zootopia-inspired gifts.', 5, true),
+  ('11111111-1111-1111-1111-000000000006', 'Frozen', 'frozen', 'Snowy keepsakes for Frozen fans.', 6, true),
+  ('11111111-1111-1111-1111-000000000009', 'Thermal Mugs', 'thermal-mugs', 'Insulated mugs and flasks for drinks on the go.', 7, true),
+  ('11111111-1111-1111-1111-000000000007', 'Gift Boxes & Hampers', 'boxes-hampers', 'Curated boxes and hampers, wrapped and ready to give.', 8, true),
+  ('11111111-1111-1111-1111-000000000008', 'Personalized Gifts', 'personalized', 'Names, messages and details made personal.', 9, true)
+on conflict (id) do update set
+  name = excluded.name, slug = excluded.slug, description = excluded.description,
+  sort_order = excluded.sort_order, is_active = excluded.is_active;
 
 -- ---------------------------------------------------------------------------
 -- taxonomy tags
@@ -73,6 +76,56 @@ values
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
+-- Stitch plush (live catalogue addition)
+-- ---------------------------------------------------------------------------
+insert into public.products
+  (id, name, slug, description, short_description, price, compare_at_price, sku,
+   stock_quantity, low_stock_threshold, is_active, is_featured, is_best_seller,
+   is_customizable, rating, reviews_count, created_at)
+values
+  ('59b2d4c7-fd76-4675-8cec-94cebcdb4610', 'Stitch Plush Teddy', 'stitch-teddy', 'A soft pink Stitch plush teddy made for hugs, beds and desks. A cheerful gift for Stitch and Disney fans of any age.', 'Soft pink Stitch plush toy, ready for hugs.', 185, null, null, 8, 3, true, false, true, false, 0, 0, '2026-10-10T12:14:12+00:00')
+on conflict (id) do update set
+  name = excluded.name, description = excluded.description, short_description = excluded.short_description;
+
+-- ---------------------------------------------------------------------------
+-- new products 019-040
+-- ---------------------------------------------------------------------------
+insert into public.products
+  (id, name, slug, description, short_description, price, compare_at_price, sku,
+   stock_quantity, low_stock_threshold, is_active, is_featured, is_best_seller,
+   is_customizable, rating, reviews_count, created_at)
+values
+  ('22222222-2222-2222-2222-000000000019', 'Ramadan Lantern Gift Box', 'ramadan-2027-lantern-box', 'A ready-to-give Ramadan box with a decorative lantern, premium dates, oriental sweets and a handwritten card.', 'A warm Ramadan gift, wrapped and ready.', 850, null, 'FT-RM-019', 24, 5, true, true, true, false, 0, 0, '2026-11-01'),
+  ('22222222-2222-2222-2222-000000000020', 'Ramadan Iftar Hostess Hamper', 'ramadan-2027-iftar-hostess-hamper', 'A generous iftar hostess hamper with dates, sweets, a lantern, napkins and a thank-you card.', 'A thoughtful thank-you for the iftar table.', 1250, null, 'FT-RM-020', 12, 5, true, false, false, false, 0, 0, '2026-11-02'),
+  ('22222222-2222-2222-2222-000000000021', 'Ramadan Kids Lantern Gift', 'ramadan-2027-kids-lantern-gift', 'A child-friendly Ramadan gift with a safe LED lantern, stickers, a colouring set and a small treat.', 'Ramadan fun made for little hands.', 420, null, 'FT-RM-021', 30, 5, true, false, false, true, 0, 0, '2026-11-03'),
+  ('22222222-2222-2222-2222-000000000022', 'Ramadan Dates & Sweets Tray', 'ramadan-2027-dates-sweets-tray', 'An elegant tray of premium dates, stuffed dates and oriental sweets, ready to share.', 'Dates and sweets, arranged beautifully.', 690, null, 'FT-RM-022', 20, 5, true, false, false, false, 0, 0, '2026-11-04'),
+  ('22222222-2222-2222-2222-000000000023', 'Winter Warmth Box', 'winter-warmth-box', 'A cosy winter box with a soft scarf, thermal mug, hot chocolate and a warming candle.', 'Everything needed for a warm winter night.', 950, null, 'FT-WN-023', 16, 5, true, true, true, false, 0, 0, '2026-11-05'),
+  ('22222222-2222-2222-2222-000000000024', 'Cozy Scarf & Mug Set', 'winter-cozy-scarf-mug-set', 'A soft winter scarf paired with an insulated mug, boxed with a handwritten note.', 'A scarf and thermal mug for chilly days.', 680, null, 'FT-WN-024', 22, 5, true, false, false, false, 0, 0, '2026-11-06'),
+  ('22222222-2222-2222-2222-000000000025', 'Winter Hot Chocolate Night Kit', 'winter-hot-chocolate-night-kit', 'Hot chocolate, marshmallows, a festive mug and a cosy night-in checklist.', 'A slow, sweet winter evening in a box.', 540, null, 'FT-WN-025', 26, 5, true, false, false, false, 0, 0, '2026-11-07'),
+  ('22222222-2222-2222-2222-000000000026', 'Winter Thermal Flask', 'winter-thermal-flask', 'A stainless-steel vacuum flask that keeps drinks hot for hours, in a winter-ready gift box.', 'Keeps tea and coffee hot for hours.', 620, null, 'FT-WN-026', 18, 5, true, false, false, false, 0, 0, '2026-11-08'),
+  ('22222222-2222-2222-2222-000000000027', 'Disney Princess Charm Set', 'disney-princess-charm-set', 'A Disney princess charm bracelet set with themed charms, presented in a gift box.', 'A little Disney sparkle for her wrist.', 620, null, 'FT-DS-027', 14, 5, true, true, false, false, 0, 0, '2026-11-09'),
+  ('22222222-2222-2222-2222-000000000028', 'Disney Mickey Night Light', 'disney-mickey-night-light', 'A soft-glow Mickey night light for bedside tables and kids'' rooms.', 'A friendly glow for bedtime.', 580, null, 'FT-DS-028', 28, 5, true, false, false, false, 0, 0, '2026-11-10'),
+  ('22222222-2222-2222-2222-000000000029', 'Disney Stitch Plush Backpack', 'disney-stitch-plush-backpack', 'A soft Stitch backpack with plush trim and adjustable straps, ready for school or weekends.', 'Carry Stitch everywhere.', 780, null, 'FT-ST-029', 15, 5, true, false, false, false, 0, 0, '2026-11-11'),
+  ('22222222-2222-2222-2222-000000000030', 'Disney Stitch Thermal Mug', 'disney-stitch-mug', 'A Stitch-themed insulated mug that keeps drinks hot on the way to school or work.', 'Stitch keeps your drink warm.', 360, null, 'FT-ST-030', 32, 5, true, false, false, false, 0, 0, '2026-11-12'),
+  ('22222222-2222-2222-2222-000000000031', 'Zootopia Nick & Judy Figure Set', 'zootopia-nick-judy-figure-set', 'A collectible figure set featuring Nick Wilde and Judy Hopps, boxed for display.', 'Nick and Judy together in one set.', 720, null, 'FT-ZP-031', 13, 5, true, false, false, false, 0, 0, '2026-11-13'),
+  ('22222222-2222-2222-2222-000000000032', 'Zootopia Judy Hopps Plush', 'zootopia-judy-plush', 'A soft Judy Hopps plush toy with embroidered details and a police-cap ribbon.', 'A brave bunny for big hugs.', 590, null, 'FT-ZP-032', 25, 5, true, false, false, false, 0, 0, '2026-11-14'),
+  ('22222222-2222-2222-2222-000000000033', 'Zootopia Kids Water Bottle', 'zootopia-kids-water-bottle', 'A leak-resistant kids'' water bottle with a Zootopia design and easy-carry loop.', 'Zootopia hydration on the go.', 340, null, 'FT-ZP-033', 35, 5, true, false, false, false, 0, 0, '2026-11-15'),
+  ('22222222-2222-2222-2222-000000000034', 'Frozen Story Box', 'frozen-story-box', 'A Frozen-themed gift box with a storybook, snowflake charms, a hot chocolate sachet and a keepsake card.', 'A snowy story in one box.', 890, null, 'FT-FR-034', 11, 5, true, true, true, false, 0, 0, '2026-11-16'),
+  ('22222222-2222-2222-2222-000000000035', 'Frozen Snow Queen Plush', 'frozen-snow-queen-plush', 'A soft snow-queen plush toy with a shimmering cape, ready for hugs.', 'A soft snow queen for winter cuddles.', 560, null, 'FT-FR-035', 21, 5, true, false, false, false, 0, 0, '2026-11-17'),
+  ('22222222-2222-2222-2222-000000000036', 'Frozen Kids Thermal Flask', 'frozen-kids-thermal-flask', 'A stainless-steel kids'' flask with a Frozen design and spill-resistant lid.', 'Keeps drinks warm on snowy adventures.', 480, null, 'FT-FR-036', 27, 5, true, false, false, false, 0, 0, '2026-11-18'),
+  ('22222222-2222-2222-2222-000000000037', 'Midnight Thermal Mug', 'thermal-mug-midnight', 'A matte midnight-blue insulated mug for coffee, tea or sahlab.', 'A sleek thermal mug for every day.', 450, null, 'FT-TM-037', 40, 5, true, true, true, false, 0, 0, '2026-11-19'),
+  ('22222222-2222-2222-2222-000000000038', 'Rose Gold Thermal Mug', 'thermal-mug-rose-gold', 'A rose-gold insulated mug with a secure lid, for hot drinks anywhere.', 'A warm drink, with a little shine.', 480, null, 'FT-TM-038', 34, 5, true, false, false, false, 0, 0, '2026-11-20'),
+  ('22222222-2222-2222-2222-000000000039', 'Ramadan Crescent Thermal Mug', 'thermal-mug-ramadan-crescent', 'A crescent-decorated thermal mug for suhoor and iftar drinks.', 'A Ramadan keepsake for hot drinks.', 520, null, 'FT-TM-039', 30, 5, true, false, false, false, 0, 0, '2026-11-21'),
+  ('22222222-2222-2222-2222-000000000040', 'Custom Name Thermal Mug', 'thermal-mug-custom-name', 'A personalised thermal mug with a name printed in our house style.', 'Their name on a mug that stays warm.', 550, null, 'FT-TM-040', 25, 5, true, true, false, true, 0, 0, '2026-11-22')
+on conflict (id) do update set
+  name = excluded.name, slug = excluded.slug, description = excluded.description,
+  short_description = excluded.short_description, price = excluded.price, sku = excluded.sku,
+  is_active = true, is_featured = excluded.is_featured, is_best_seller = excluded.is_best_seller,
+  is_customizable = excluded.is_customizable, rating = 0, reviews_count = 0;
+
+update public.products set rating = 0, reviews_count = 0;
+
+-- ---------------------------------------------------------------------------
 -- product images: intentionally empty — real photography is uploaded later.
 -- The storefront renders designed placeholders until then.
 -- ---------------------------------------------------------------------------
@@ -80,66 +133,290 @@ on conflict (id) do nothing;
 -- ---------------------------------------------------------------------------
 -- product <-> category
 -- ---------------------------------------------------------------------------
-insert into public.product_categories (product_id, category_id) values
-  ('22222222-2222-2222-2222-000000000001','11111111-1111-1111-1111-000000000004'),
-  ('22222222-2222-2222-2222-000000000001','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000002','11111111-1111-1111-1111-000000000006'),
-  ('22222222-2222-2222-2222-000000000002','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000003','11111111-1111-1111-1111-000000000005'),
-  ('22222222-2222-2222-2222-000000000004','11111111-1111-1111-1111-000000000003'),
-  ('22222222-2222-2222-2222-000000000004','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000005','11111111-1111-1111-1111-000000000003'),
-  ('22222222-2222-2222-2222-000000000005','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000006','11111111-1111-1111-1111-000000000001'),
-  ('22222222-2222-2222-2222-000000000006','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000007','11111111-1111-1111-1111-000000000006'),
-  ('22222222-2222-2222-2222-000000000008','11111111-1111-1111-1111-000000000008'),
-  ('22222222-2222-2222-2222-000000000009','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000009','11111111-1111-1111-1111-000000000006'),
-  ('22222222-2222-2222-2222-000000000010','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000011','11111111-1111-1111-1111-000000000003'),
-  ('22222222-2222-2222-2222-000000000011','11111111-1111-1111-1111-000000000008'),
-  ('22222222-2222-2222-2222-000000000012','11111111-1111-1111-1111-000000000002'),
-  ('22222222-2222-2222-2222-000000000012','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000013','11111111-1111-1111-1111-000000000002'),
-  ('22222222-2222-2222-2222-000000000013','11111111-1111-1111-1111-000000000005'),
-  ('22222222-2222-2222-2222-000000000014','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000014','11111111-1111-1111-1111-000000000004'),
-  ('22222222-2222-2222-2222-000000000015','11111111-1111-1111-1111-000000000001'),
-  ('22222222-2222-2222-2222-000000000015','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000016','11111111-1111-1111-1111-000000000006'),
-  ('22222222-2222-2222-2222-000000000016','11111111-1111-1111-1111-000000000005'),
-  ('22222222-2222-2222-2222-000000000017','11111111-1111-1111-1111-000000000003'),
-  ('22222222-2222-2222-2222-000000000017','11111111-1111-1111-1111-000000000007'),
-  ('22222222-2222-2222-2222-000000000018','11111111-1111-1111-1111-000000000006'),
-  ('22222222-2222-2222-2222-000000000018','11111111-1111-1111-1111-000000000007')
+insert into public.product_categories (product_id, category_id)
+select p.id, c.id from (values
+  ('birthday-bliss-box', 'boxes-hampers'),
+  ('cute-little-things', 'boxes-hampers'),
+  ('graduation-starter', 'boxes-hampers'),
+  ('memory-box', 'personalized'),
+  ('memory-box', 'boxes-hampers'),
+  ('couples-box', 'boxes-hampers'),
+  ('self-care-sunday', 'boxes-hampers'),
+  ('just-because-mini', 'boxes-hampers'),
+  ('personalized-name-mug', 'personalized'),
+  ('funny-gift-box', 'boxes-hampers'),
+  ('newborn-welcome-hamper', 'boxes-hampers'),
+  ('anniversary-keepsake', 'personalized'),
+  ('anniversary-keepsake', 'boxes-hampers'),
+  ('coffee-lovers-set', 'boxes-hampers'),
+  ('desk-goals-bundle', 'boxes-hampers'),
+  ('sweet-tooth-basket', 'boxes-hampers'),
+  ('perfume-pamper-box', 'boxes-hampers'),
+  ('exam-stress-kit', 'boxes-hampers'),
+  ('she-said-yes-box', 'boxes-hampers'),
+  ('movie-night-kit', 'boxes-hampers'),
+  ('movie-night-kit', 'winter'),
+  ('stitch-teddy', 'disney'),
+  ('stitch-teddy', 'stitch'),
+  ('ramadan-2027-lantern-box', 'ramadan-2027'),
+  ('ramadan-2027-lantern-box', 'boxes-hampers'),
+  ('ramadan-2027-iftar-hostess-hamper', 'ramadan-2027'),
+  ('ramadan-2027-iftar-hostess-hamper', 'boxes-hampers'),
+  ('ramadan-2027-kids-lantern-gift', 'ramadan-2027'),
+  ('ramadan-2027-kids-lantern-gift', 'personalized'),
+  ('ramadan-2027-dates-sweets-tray', 'ramadan-2027'),
+  ('ramadan-2027-dates-sweets-tray', 'boxes-hampers'),
+  ('winter-warmth-box', 'winter'),
+  ('winter-warmth-box', 'boxes-hampers'),
+  ('winter-cozy-scarf-mug-set', 'winter'),
+  ('winter-cozy-scarf-mug-set', 'thermal-mugs'),
+  ('winter-hot-chocolate-night-kit', 'winter'),
+  ('winter-hot-chocolate-night-kit', 'boxes-hampers'),
+  ('winter-thermal-flask', 'winter'),
+  ('winter-thermal-flask', 'thermal-mugs'),
+  ('disney-princess-charm-set', 'disney'),
+  ('disney-mickey-night-light', 'disney'),
+  ('disney-stitch-plush-backpack', 'disney'),
+  ('disney-stitch-plush-backpack', 'stitch'),
+  ('disney-stitch-mug', 'disney'),
+  ('disney-stitch-mug', 'stitch'),
+  ('disney-stitch-mug', 'thermal-mugs'),
+  ('zootopia-nick-judy-figure-set', 'zootopia'),
+  ('zootopia-nick-judy-figure-set', 'disney'),
+  ('zootopia-judy-plush', 'zootopia'),
+  ('zootopia-judy-plush', 'disney'),
+  ('zootopia-kids-water-bottle', 'zootopia'),
+  ('zootopia-kids-water-bottle', 'disney'),
+  ('frozen-story-box', 'frozen'),
+  ('frozen-story-box', 'disney'),
+  ('frozen-story-box', 'boxes-hampers'),
+  ('frozen-snow-queen-plush', 'frozen'),
+  ('frozen-snow-queen-plush', 'disney'),
+  ('frozen-kids-thermal-flask', 'frozen'),
+  ('frozen-kids-thermal-flask', 'disney'),
+  ('frozen-kids-thermal-flask', 'thermal-mugs'),
+  ('thermal-mug-midnight', 'thermal-mugs'),
+  ('thermal-mug-rose-gold', 'thermal-mugs'),
+  ('thermal-mug-ramadan-crescent', 'thermal-mugs'),
+  ('thermal-mug-ramadan-crescent', 'ramadan-2027'),
+  ('thermal-mug-custom-name', 'thermal-mugs'),
+  ('thermal-mug-custom-name', 'personalized')
+) as m(product_slug, category_slug)
+join public.products p on p.slug = m.product_slug
+join public.categories c on c.slug = m.category_slug
 on conflict do nothing;
 
 -- ---------------------------------------------------------------------------
 -- product tags
 -- ---------------------------------------------------------------------------
 insert into public.product_tag_relations (product_id, tag_id)
-select p.id, t.id
-from public.products p
-join public.product_tags t
-  on t.slug in (
-    case when p.slug in ('birthday-bliss-box','couples-box','sweet-tooth-basket','funny-gift-box','personalized-name-mug') then 'birthday' end,
-    case when p.slug in ('graduation-starter','desk-goals-bundle','exam-stress-kit') then 'graduation' end,
-    case when p.slug in ('memory-box','anniversary-keepsake','she-said-yes-box','couples-box') then 'anniversary' end,
-    case when p.slug in ('cute-little-things','just-because-mini','movie-night-kit','desk-goals-bundle','exam-stress-kit','sweet-tooth-basket') then 'just-because' end,
-    case when p.slug in ('self-care-sunday','perfume-pamper-box','newborn-welcome-hamper','anniversary-keepsake') then 'other' end,
-    case when p.slug in ('self-care-sunday','perfume-pamper-box','newborn-welcome-hamper') then 'her' end,
-    case when p.slug in ('coffee-lovers-set','desk-goals-bundle','funny-gift-box') then 'him' end,
-    case when p.slug in ('cute-little-things','just-because-mini','exam-stress-kit','graduation-starter','coffee-lovers-set','desk-goals-bundle','sweet-tooth-basket','funny-gift-box') then 'friend' end,
-    case when p.slug in ('couples-box','memory-box','anniversary-keepsake','she-said-yes-box','movie-night-kit') then 'partner' end,
-    case when p.slug in ('newborn-welcome-hamper','memory-box','graduation-starter','exam-stress-kit','personalized-name-mug','sweet-tooth-basket') then 'family' end,
-    case when p.slug in ('birthday-bliss-box','cute-little-things','sweet-tooth-basket','movie-night-kit','just-because-mini') then 'cute' end,
-    case when p.slug in ('funny-gift-box','exam-stress-kit','just-because-mini','movie-night-kit') then 'funny' end,
-    case when p.slug in ('couples-box','memory-box','anniversary-keepsake','she-said-yes-box') then 'romantic' end,
-    case when p.slug in ('graduation-starter','coffee-lovers-set','desk-goals-bundle','personalized-name-mug') then 'minimal' end,
-    case when p.slug in ('funny-gift-box','cute-little-things') then 'crazy' end,
-    case when p.slug in ('perfume-pamper-box','anniversary-keepsake','she-said-yes-box','couples-box','newborn-welcome-hamper') then 'luxury' end
-  )
+select p.id, t.id from (values
+  ('birthday-bliss-box', 'birthday'),
+  ('birthday-bliss-box', 'her'),
+  ('birthday-bliss-box', 'cute'),
+  ('cute-little-things', 'just-because'),
+  ('cute-little-things', 'friend'),
+  ('cute-little-things', 'cute'),
+  ('cute-little-things', 'crazy'),
+  ('graduation-starter', 'graduation'),
+  ('graduation-starter', 'friend'),
+  ('graduation-starter', 'family'),
+  ('graduation-starter', 'minimal'),
+  ('memory-box', 'anniversary'),
+  ('memory-box', 'partner'),
+  ('memory-box', 'family'),
+  ('memory-box', 'romantic'),
+  ('couples-box', 'birthday'),
+  ('couples-box', 'anniversary'),
+  ('couples-box', 'partner'),
+  ('couples-box', 'romantic'),
+  ('couples-box', 'luxury'),
+  ('self-care-sunday', 'other'),
+  ('self-care-sunday', 'her'),
+  ('self-care-sunday', 'cute'),
+  ('just-because-mini', 'just-because'),
+  ('just-because-mini', 'friend'),
+  ('just-because-mini', 'cute'),
+  ('just-because-mini', 'funny'),
+  ('personalized-name-mug', 'birthday'),
+  ('personalized-name-mug', 'family'),
+  ('personalized-name-mug', 'minimal'),
+  ('funny-gift-box', 'birthday'),
+  ('funny-gift-box', 'friend'),
+  ('funny-gift-box', 'him'),
+  ('funny-gift-box', 'funny'),
+  ('funny-gift-box', 'crazy'),
+  ('newborn-welcome-hamper', 'other'),
+  ('newborn-welcome-hamper', 'her'),
+  ('newborn-welcome-hamper', 'family'),
+  ('newborn-welcome-hamper', 'luxury'),
+  ('anniversary-keepsake', 'anniversary'),
+  ('anniversary-keepsake', 'partner'),
+  ('anniversary-keepsake', 'family'),
+  ('anniversary-keepsake', 'romantic'),
+  ('anniversary-keepsake', 'luxury'),
+  ('coffee-lovers-set', 'other'),
+  ('coffee-lovers-set', 'him'),
+  ('coffee-lovers-set', 'friend'),
+  ('coffee-lovers-set', 'minimal'),
+  ('desk-goals-bundle', 'graduation'),
+  ('desk-goals-bundle', 'him'),
+  ('desk-goals-bundle', 'friend'),
+  ('desk-goals-bundle', 'minimal'),
+  ('sweet-tooth-basket', 'birthday'),
+  ('sweet-tooth-basket', 'just-because'),
+  ('sweet-tooth-basket', 'friend'),
+  ('sweet-tooth-basket', 'family'),
+  ('sweet-tooth-basket', 'cute'),
+  ('perfume-pamper-box', 'other'),
+  ('perfume-pamper-box', 'her'),
+  ('perfume-pamper-box', 'luxury'),
+  ('exam-stress-kit', 'graduation'),
+  ('exam-stress-kit', 'just-because'),
+  ('exam-stress-kit', 'friend'),
+  ('exam-stress-kit', 'family'),
+  ('exam-stress-kit', 'funny'),
+  ('she-said-yes-box', 'anniversary'),
+  ('she-said-yes-box', 'partner'),
+  ('she-said-yes-box', 'romantic'),
+  ('she-said-yes-box', 'luxury'),
+  ('movie-night-kit', 'just-because'),
+  ('movie-night-kit', 'partner'),
+  ('movie-night-kit', 'cute'),
+  ('movie-night-kit', 'funny'),
+  ('stitch-teddy', 'birthday'),
+  ('stitch-teddy', 'just-because'),
+  ('stitch-teddy', 'her'),
+  ('stitch-teddy', 'friend'),
+  ('stitch-teddy', 'family'),
+  ('stitch-teddy', 'cute'),
+  ('stitch-teddy', 'crazy'),
+  ('ramadan-2027-lantern-box', 'other'),
+  ('ramadan-2027-lantern-box', 'friend'),
+  ('ramadan-2027-lantern-box', 'family'),
+  ('ramadan-2027-lantern-box', 'luxury'),
+  ('ramadan-2027-iftar-hostess-hamper', 'other'),
+  ('ramadan-2027-iftar-hostess-hamper', 'her'),
+  ('ramadan-2027-iftar-hostess-hamper', 'friend'),
+  ('ramadan-2027-iftar-hostess-hamper', 'family'),
+  ('ramadan-2027-iftar-hostess-hamper', 'luxury'),
+  ('ramadan-2027-kids-lantern-gift', 'other'),
+  ('ramadan-2027-kids-lantern-gift', 'friend'),
+  ('ramadan-2027-kids-lantern-gift', 'family'),
+  ('ramadan-2027-kids-lantern-gift', 'cute'),
+  ('ramadan-2027-kids-lantern-gift', 'funny'),
+  ('ramadan-2027-dates-sweets-tray', 'other'),
+  ('ramadan-2027-dates-sweets-tray', 'friend'),
+  ('ramadan-2027-dates-sweets-tray', 'family'),
+  ('ramadan-2027-dates-sweets-tray', 'luxury'),
+  ('winter-warmth-box', 'other'),
+  ('winter-warmth-box', 'her'),
+  ('winter-warmth-box', 'partner'),
+  ('winter-warmth-box', 'family'),
+  ('winter-warmth-box', 'cute'),
+  ('winter-warmth-box', 'luxury'),
+  ('winter-cozy-scarf-mug-set', 'other'),
+  ('winter-cozy-scarf-mug-set', 'her'),
+  ('winter-cozy-scarf-mug-set', 'partner'),
+  ('winter-cozy-scarf-mug-set', 'cute'),
+  ('winter-cozy-scarf-mug-set', 'minimal'),
+  ('winter-hot-chocolate-night-kit', 'other'),
+  ('winter-hot-chocolate-night-kit', 'friend'),
+  ('winter-hot-chocolate-night-kit', 'partner'),
+  ('winter-hot-chocolate-night-kit', 'family'),
+  ('winter-hot-chocolate-night-kit', 'cute'),
+  ('winter-thermal-flask', 'other'),
+  ('winter-thermal-flask', 'him'),
+  ('winter-thermal-flask', 'partner'),
+  ('winter-thermal-flask', 'friend'),
+  ('winter-thermal-flask', 'minimal'),
+  ('disney-princess-charm-set', 'birthday'),
+  ('disney-princess-charm-set', 'her'),
+  ('disney-princess-charm-set', 'family'),
+  ('disney-princess-charm-set', 'friend'),
+  ('disney-princess-charm-set', 'cute'),
+  ('disney-princess-charm-set', 'luxury'),
+  ('disney-mickey-night-light', 'birthday'),
+  ('disney-mickey-night-light', 'friend'),
+  ('disney-mickey-night-light', 'family'),
+  ('disney-mickey-night-light', 'cute'),
+  ('disney-stitch-plush-backpack', 'birthday'),
+  ('disney-stitch-plush-backpack', 'friend'),
+  ('disney-stitch-plush-backpack', 'family'),
+  ('disney-stitch-plush-backpack', 'cute'),
+  ('disney-stitch-plush-backpack', 'funny'),
+  ('disney-stitch-mug', 'birthday'),
+  ('disney-stitch-mug', 'just-because'),
+  ('disney-stitch-mug', 'her'),
+  ('disney-stitch-mug', 'him'),
+  ('disney-stitch-mug', 'friend'),
+  ('disney-stitch-mug', 'cute'),
+  ('disney-stitch-mug', 'funny'),
+  ('zootopia-nick-judy-figure-set', 'birthday'),
+  ('zootopia-nick-judy-figure-set', 'just-because'),
+  ('zootopia-nick-judy-figure-set', 'friend'),
+  ('zootopia-nick-judy-figure-set', 'family'),
+  ('zootopia-nick-judy-figure-set', 'partner'),
+  ('zootopia-nick-judy-figure-set', 'cute'),
+  ('zootopia-nick-judy-figure-set', 'funny'),
+  ('zootopia-judy-plush', 'birthday'),
+  ('zootopia-judy-plush', 'her'),
+  ('zootopia-judy-plush', 'friend'),
+  ('zootopia-judy-plush', 'family'),
+  ('zootopia-judy-plush', 'cute'),
+  ('zootopia-kids-water-bottle', 'birthday'),
+  ('zootopia-kids-water-bottle', 'friend'),
+  ('zootopia-kids-water-bottle', 'family'),
+  ('zootopia-kids-water-bottle', 'cute'),
+  ('zootopia-kids-water-bottle', 'minimal'),
+  ('frozen-story-box', 'birthday'),
+  ('frozen-story-box', 'just-because'),
+  ('frozen-story-box', 'her'),
+  ('frozen-story-box', 'friend'),
+  ('frozen-story-box', 'family'),
+  ('frozen-story-box', 'cute'),
+  ('frozen-story-box', 'luxury'),
+  ('frozen-snow-queen-plush', 'birthday'),
+  ('frozen-snow-queen-plush', 'her'),
+  ('frozen-snow-queen-plush', 'friend'),
+  ('frozen-snow-queen-plush', 'family'),
+  ('frozen-snow-queen-plush', 'cute'),
+  ('frozen-kids-thermal-flask', 'birthday'),
+  ('frozen-kids-thermal-flask', 'friend'),
+  ('frozen-kids-thermal-flask', 'family'),
+  ('frozen-kids-thermal-flask', 'cute'),
+  ('frozen-kids-thermal-flask', 'minimal'),
+  ('thermal-mug-midnight', 'just-because'),
+  ('thermal-mug-midnight', 'him'),
+  ('thermal-mug-midnight', 'partner'),
+  ('thermal-mug-midnight', 'friend'),
+  ('thermal-mug-midnight', 'minimal'),
+  ('thermal-mug-midnight', 'luxury'),
+  ('thermal-mug-rose-gold', 'birthday'),
+  ('thermal-mug-rose-gold', 'just-because'),
+  ('thermal-mug-rose-gold', 'her'),
+  ('thermal-mug-rose-gold', 'partner'),
+  ('thermal-mug-rose-gold', 'friend'),
+  ('thermal-mug-rose-gold', 'cute'),
+  ('thermal-mug-rose-gold', 'luxury'),
+  ('thermal-mug-ramadan-crescent', 'other'),
+  ('thermal-mug-ramadan-crescent', 'her'),
+  ('thermal-mug-ramadan-crescent', 'friend'),
+  ('thermal-mug-ramadan-crescent', 'family'),
+  ('thermal-mug-ramadan-crescent', 'minimal'),
+  ('thermal-mug-ramadan-crescent', 'luxury'),
+  ('thermal-mug-custom-name', 'birthday'),
+  ('thermal-mug-custom-name', 'anniversary'),
+  ('thermal-mug-custom-name', 'just-because'),
+  ('thermal-mug-custom-name', 'her'),
+  ('thermal-mug-custom-name', 'him'),
+  ('thermal-mug-custom-name', 'partner'),
+  ('thermal-mug-custom-name', 'family'),
+  ('thermal-mug-custom-name', 'minimal'),
+  ('thermal-mug-custom-name', 'romantic')
+) as m(product_slug, tag_slug)
+join public.products p on p.slug = m.product_slug
+join public.product_tags t on t.slug = m.tag_slug
 on conflict do nothing;
 
 -- ---------------------------------------------------------------------------
@@ -147,24 +424,28 @@ on conflict do nothing;
 -- ---------------------------------------------------------------------------
 insert into public.product_options (id, product_id, name, type, is_required, sort_order)
 select gen_random_uuid(), p.id, 'Gift message', 'personalization', false, 1
-from public.products p where p.is_customizable
-on conflict do nothing;
+from public.products p
+where p.is_customizable
+  and not exists (select 1 from public.product_options o where o.product_id = p.id and o.name = 'Gift message');
 
 insert into public.product_options (id, product_id, name, type, is_required, sort_order)
 select gen_random_uuid(), p.id, 'Name to print', 'text', true, 2
-from public.products p where p.slug in ('personalized-name-mug')
-on conflict do nothing;
+from public.products p
+where p.slug in ('personalized-name-mug','ramadan-2027-kids-lantern-gift','thermal-mug-custom-name')
+  and not exists (select 1 from public.product_options o where o.product_id = p.id and o.name = 'Name to print');
 
 insert into public.product_options (id, product_id, name, type, is_required, sort_order)
 select gen_random_uuid(), p.id, 'Ribbon colour', 'select', false, 3
-from public.products p where p.is_customizable
-on conflict do nothing;
+from public.products p
+where p.is_customizable
+  and not exists (select 1 from public.product_options o where o.product_id = p.id and o.name = 'Ribbon colour');
 
 insert into public.product_option_values (option_id, value, sort_order)
 select o.id, v.value, v.ord
 from public.product_options o
 cross join (values ('Rose', 1), ('Ivory', 2), ('Sage', 3), ('Midnight', 4)) as v(value, ord)
-where o.name = 'Ribbon colour';
+where o.name = 'Ribbon colour'
+  and not exists (select 1 from public.product_option_values ov where ov.option_id = o.id and ov.value = v.value);
 
 -- ---------------------------------------------------------------------------
 -- customers
@@ -311,6 +592,38 @@ left join (
 where p.stock_quantity - coalesce(m.net, 0) <> 0;
 
 -- ---------------------------------------------------------------------------
+-- delivery fees (27 governorates)
+-- ---------------------------------------------------------------------------
+insert into public.delivery_fees (governorate_slug, fee) values
+  ('cairo', 60),
+  ('giza', 65),
+  ('alexandria', 70),
+  ('behera', 75),
+  ('gharbia', 75),
+  ('qalyubia', 70),
+  ('sharqia', 80),
+  ('mansoura', 80),
+  ('ismailia', 85),
+  ('fayoum', 85),
+  ('minya', 95),
+  ('beni-suef', 90),
+  ('monufia', 75),
+  ('assiut', 100),
+  ('sohag', 105),
+  ('qena', 110),
+  ('luxor', 115),
+  ('aswan', 120),
+  ('red-sea', 130),
+  ('new-valley', 140),
+  ('matrouh', 130),
+  ('sinai', 140),
+  ('south-sinai', 140),
+  ('suez', 90),
+  ('port-said', 90),
+  ('damietta', 90),
+  ('kafr-el-sheikh', 85)
+on conflict (governorate_slug) do update set fee = excluded.fee;
+
 -- demo staff accounts (password: Admin1234! / Staff1234!)
 -- Roles are NEVER taken from signup metadata (see migration 20261001000012).
 -- The `handle_new_user` trigger creates these profiles as plain `customer`;

@@ -1,23 +1,27 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { friendlyAuthError, type AuthState } from "@/app/(store)/login/actions";
+import { createClient } from "@/lib/supabase/server";
+import { formLocale } from "@/lib/form-locale";
+import { getI18n, localePath } from "@/lib/i18n";
+import { localizeAuthError } from "@/lib/auth-errors";
+import type { AuthState } from "@/app/(store)/login/actions";
 
 export async function registerAccount(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const locale = formLocale(formData);
+  const { t } = getI18n(locale);
   const fullName = String(formData.get("full_name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (fullName.length < 2) return { error: "Please enter your full name." };
-  if (!/^[0-9+\s\-]{8,20}$/.test(phone))
-    return { error: "Please enter a valid phone number." };
-  if (!/.+@.+\..+/.test(email)) return { error: "Please enter a valid email address." };
-  if (password.length < 6) return { error: "Password must be at least 6 characters." };
+  if (fullName.length < 2) return { error: t("auth.errorName") };
+  if (!/^[0-9+\s\-]{8,20}$/.test(phone)) return { error: t("auth.errorPhone") };
+  if (!/.+@.+\..+/.test(email)) return { error: t("auth.errorEmail") };
+  if (password.length < 6) return { error: t("auth.errorPassword") };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -26,7 +30,7 @@ export async function registerAccount(
     options: { data: { full_name: fullName, phone } },
   });
 
-  if (error) return { error: await friendlyAuthError(error.message) };
+  if (error) return { error: localizeAuthError(error.message, locale, "auth.errorSignup") };
 
   // Confirmation emails disabled locally → a session comes back immediately,
   // and we can link the customer row right away.
@@ -36,11 +40,8 @@ export async function registerAccount(
       p_phone: phone,
       p_email: email,
     });
-    redirect("/account");
+    redirect(localePath(locale, "/account"));
   }
 
-  return {
-    notice:
-      "Account created. Check your email for a confirmation link, then sign in.",
-  };
+  return { notice: t("auth.noticeConfirm") };
 }

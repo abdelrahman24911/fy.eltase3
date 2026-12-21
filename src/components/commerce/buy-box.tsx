@@ -7,6 +7,7 @@ import { storageUrl, BUCKETS } from "@/lib/storage";
 import type { ProductOption, ProductOptionValue } from "@/lib/types";
 import { cn, formatEGP } from "@/lib/utils";
 import { useShop } from "@/components/shop/shop-provider";
+import { useLocale } from "@/components/locale-provider";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,13 +27,14 @@ export interface BuyBoxProduct {
 }
 
 const trust = [
-  { icon: Truck, text: "Same-day in Cairo & Giza · 1–3 days nationwide" },
-  { icon: PackageCheck, text: "Wrapped by hand with a handwritten card" },
-  { icon: ShieldCheck, text: "Cash on delivery, card or wallet" },
-  { icon: RotateCcw, text: "7-day returns on unopened gifts" },
-];
+  { icon: Truck, key: "product.trustDelivery" },
+  { icon: PackageCheck, key: "product.trustWrapped" },
+  { icon: ShieldCheck, key: "product.trustPayment" },
+  { icon: RotateCcw, key: "product.trustReturns" },
+] as const;
 
 export function BuyBox({ product }: { product: BuyBoxProduct }) {
+  const { t } = useLocale();
   const { addItem, toggleWishlist, isWishlisted } = useShop();
   const [choices, setChoices] = React.useState<Record<string, string>>({});
   const [entries, setEntries] = React.useState<Record<string, string>>({});
@@ -55,9 +57,12 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
   const handleAdd = () => {
     setAttempted(true);
     if (requiredMissing.length > 0) {
+      const names = requiredMissing.map((option) => option.name).join("، ");
       toast.error(
-        "Almost there",
-        `${requiredMissing.map((option) => option.name).join(", ")} is required.`,
+        t("product.almostThere"),
+        requiredMissing.length === 1
+          ? t("product.optionRequired", { option: names })
+          : t("product.optionRequiredPlural", { options: names }),
       );
       return;
     }
@@ -83,7 +88,7 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
     );
 
     toast.success(
-      "Added to cart",
+      t("product.addToCartToast"),
       `${product.name}${quantity > 1 ? ` × ${quantity}` : ""} · ${formatEGP(product.price * quantity)}`,
     );
     setAttempted(false);
@@ -93,15 +98,13 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
     <div className="mt-7 space-y-7">
       <div className="flex flex-wrap items-center gap-3">
         {soldOut ? (
-          <Badge variant="destructive">Sold out</Badge>
+          <Badge variant="destructive">{t("product.soldOut")}</Badge>
         ) : lowStock ? (
-          <Badge variant="warning">
-            Only {product.stock_quantity} left
-          </Badge>
+          <Badge variant="warning">{t("product.lowStock", { count: product.stock_quantity })}</Badge>
         ) : (
-          <Badge variant="success">In stock</Badge>
+          <Badge variant="success">{t("product.inStock")}</Badge>
         )}
-        {product.is_customizable ? <Badge variant="primary">Personalised</Badge> : null}
+        {product.is_customizable ? <Badge variant="primary">{t("product.personalised")}</Badge> : null}
       </div>
 
       {product.options.length > 0 ? (
@@ -126,7 +129,7 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
                       </span>
                     ) : (
                       <span className="ml-1.5 text-xs font-medium text-muted-foreground">
-                        Optional
+                        {t("common.optional")}
                       </span>
                     )}
                   </legend>
@@ -155,7 +158,7 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
                   </div>
                   {showError ? (
                     <p id={errorId} className="mt-2 text-xs font-semibold text-destructive">
-                      Choose {option.name.toLowerCase()} to continue.
+                      {t("product.chooseOption", { option: option.name })}
                     </p>
                   ) : null}
                 </fieldset>
@@ -176,7 +179,7 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
                     </span>
                   ) : (
                     <span className="ml-1.5 text-xs font-medium text-muted-foreground">
-                      Optional
+                      {t("common.optional")}
                     </span>
                   )}
                 </label>
@@ -191,7 +194,7 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
                     }
                     aria-invalid={showError || undefined}
                     aria-describedby={showError ? errorId : undefined}
-                    placeholder="Write something they will smile at…"
+                    placeholder={t("product.giftMessagePlaceholder")}
                     className="mt-2 w-full rounded-card border border-border bg-surface px-4 py-3 text-sm leading-relaxed placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
                   />
                 ) : (
@@ -205,13 +208,13 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
                     }
                     aria-invalid={showError || undefined}
                     aria-describedby={showError ? errorId : undefined}
-                    placeholder="Type it exactly as they spell it"
+                    placeholder={t("product.namePlaceholder")}
                     className="mt-2 h-11 w-full rounded-card border border-border bg-surface px-4 text-sm placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
                   />
                 )}
                 {showError ? (
                   <p id={errorId} className="mt-2 text-xs font-semibold text-destructive">
-                    {option.name} is required.
+                    {t("product.optionRequired", { option: option.name })}
                   </p>
                 ) : null}
               </div>
@@ -236,14 +239,16 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
           aria-describedby="buybox-stock"
         >
           <ShoppingBag className="size-5" aria-hidden />
-          {soldOut ? "Sold out" : `Add to cart · ${formatEGP(product.price * quantity)}`}
+          {soldOut
+            ? t("product.soldOut")
+            : t("product.addToCart", { amount: formatEGP(product.price * quantity) })}
         </Button>
         <Button
           variant="outline"
           size="lg"
           onClick={() => toggleWishlist(product.id)}
           aria-pressed={wished}
-          aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={wished ? t("product.removeWishlist") : t("product.addWishlist")}
         >
           <Heart className={cn("size-5", wished && "fill-destructive text-destructive")} aria-hidden />
         </Button>
@@ -251,17 +256,17 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
 
       <p id="buybox-stock" className="text-sm text-muted-foreground">
         {soldOut
-          ? "This one is out of stock right now — try the gift finder for an alternative."
+          ? t("product.soldOutLong")
           : lowStock
-            ? `Only ${product.stock_quantity} left. Order today and we will wrap it tonight.`
-            : `${product.stock_quantity} in stock · dispatched within 24 hours.`}
+            ? t("product.onlyLeftLong", { count: product.stock_quantity })
+            : t("product.inStockLong", { count: product.stock_quantity })}
       </p>
 
       <ul className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
-        {trust.map(({ icon: Icon, text }) => (
-          <li key={text} className="flex items-start gap-2.5 text-[13px] leading-snug text-muted-foreground">
+        {trust.map(({ icon: Icon, key }) => (
+          <li key={key} className="flex items-start gap-2.5 text-[13px] leading-snug text-muted-foreground">
             <Icon className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-            {text}
+            {t(key)}
           </li>
         ))}
       </ul>
@@ -273,7 +278,7 @@ export function BuyBox({ product }: { product: BuyBoxProduct }) {
         className="inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-hover"
       >
         <MessageCircle className="size-4" aria-hidden />
-        Ask us anything before you order
+        {t("product.askAnything")}
       </a>
     </div>
   );

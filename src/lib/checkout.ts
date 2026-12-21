@@ -40,7 +40,15 @@ export const checkoutSchema = z.object({
   email: z
     .union([z.literal(""), z.string().trim().email("Enter a valid email.").max(200)])
     .optional(),
-  governorate: z.string().trim().min(1, "Choose a governorate.").max(60),
+  governorate: z
+    .string()
+    .trim()
+    .min(1, "Choose a governorate.")
+    .max(60)
+    .refine(
+      (slug) => GOVERNORATES.some((row) => row.slug === slug),
+      "Choose a governorate from the list.",
+    ),
   area: z.string().trim().max(120).optional(),
   delivery_address: z
     .string()

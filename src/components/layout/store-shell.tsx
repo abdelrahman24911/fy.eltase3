@@ -1,0 +1,35 @@
+import { SiteHeader } from "@/components/layout/header";
+import { StoreFooter } from "@/components/layout/footer";
+import { ShopProvider } from "@/components/shop/shop-provider";
+import { LocaleProvider } from "@/components/locale-provider";
+import { listCategories } from "@/lib/data/categories";
+import { localizeCategory } from "@/lib/i18n-catalog";
+import type { Locale } from "@/lib/i18n";
+
+export async function StoreShell({
+  locale,
+  children,
+}: {
+  locale: Locale;
+  children: React.ReactNode;
+}) {
+  const categories = (await listCategories()).map((category) => localizeCategory(locale, category));
+
+  return (
+    <LocaleProvider locale={locale}>
+      <ShopProvider>
+        <div
+          lang={locale}
+          dir={locale === "ar" ? "rtl" : "ltr"}
+          className="flex min-h-full flex-col"
+        >
+          <SiteHeader categories={categories.map(({ name, slug }) => ({ name, slug }))} />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <StoreFooter />
+        </div>
+      </ShopProvider>
+    </LocaleProvider>
+  );
+}

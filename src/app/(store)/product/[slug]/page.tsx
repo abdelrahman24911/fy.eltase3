@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BRAND } from "@/lib/constants";
+import { getI18n, localePath, type Locale } from "@/lib/i18n";
+import {
+  localizeCategory,
+  localizeProduct,
+  localizeProductSummary,
+  localizeTag,
+} from "@/lib/i18n-catalog";
 import { getProductBySlug } from "@/lib/data/products";
 import { ProductCard, ProductGrid } from "@/components/commerce/product-card";
 import { BuyBox } from "@/components/commerce/buy-box";
 import { ProductGallery } from "@/components/commerce/product-gallery";
 import { Price } from "@/components/commerce/price";
-import { Rating } from "@/components/commerce/rating";
 import { Section, SectionHeading } from "@/components/ui/section";
 
 export const instant = false;
@@ -16,20 +22,22 @@ interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const product = await getProductBySlug(slug);
-  if (!product) return { title: "Gift not found" };
+export async function productMetadata(slug: string, locale: Locale): Promise<Metadata> {
+  const { t } = getI18n(locale);
+  const raw = await getProductBySlug(slug);
+  if (!raw) return { title: t("product.metaNotFound") };
 
+  const product = localizeProduct(locale, raw);
   const description =
     product.short_description ??
-    product.description.slice(0, 160) ??
-    `${product.name} — wrapped and delivered across Egypt.`;
+    `${product.description.slice(0, 160)}${product.description.length > 160 ? "…" : ""}`;
 
   return {
     title: product.name,
     description,
-    alternates: { canonical: `/product/${product.slug}` },
+    alternates: {
+      canonical: localePath(locale, `/product/${product.slug}`),
+    },
     openGraph: {
       title: `${product.name} · ${BRAND.name}`,
       description,
@@ -38,27 +46,48 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   };
 }
 
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  return productMetadata(slug, "en");
+}
+
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
-  if (!product) notFound();
+  return <ProductContent slug={slug} locale="en" />;
+}
 
-  const breadcrumb = product.categories[0];
+export async function ProductContent({ slug, locale }: { slug: string; locale: Locale }) {
+  const { t, href } = getI18n(locale);
+  const raw = await getProductBySlug(slug);
+  if (!raw) notFound();
+
+  const product = localizeProduct(locale, raw);
+  const breadcrumb = product.categories[0]
+    ? localizeCategory(locale, product.categories[0])
+    : undefined;
+  const tags = product.tags.map((tag) => localizeTag(locale, tag));
+  const related = product.related.map((item) => localizeProductSummary(locale, item));
+
+  const details = [
+    { title: t("product.howArrivesTitle"), body: t("product.howArrivesBody") },
+    { title: t("product.deliveryTitle"), body: t("product.deliveryBody") },
+    { title: t("product.returnsTitle"), body: t("product.returnsBody") },
+  ];
 
   return (
     <Section className="py-8 sm:py-10">
       <nav aria-label="Breadcrumb" className="eyebrow mb-6 flex flex-wrap items-center gap-2 text-muted-foreground">
-        <Link href="/" className="hover:text-primary">
-          Home
+        <Link href={href("/")} className="hover:text-primary">
+          {t("common.home")}
         </Link>
         <span aria-hidden>/</span>
-        <Link href="/shop" className="hover:text-primary">
-          Shop
+        <Link href={href("/shop")} className="hover:text-primary">
+          {t("product.shopCrumb")}
         </Link>
         {breadcrumb ? (
           <>
             <span aria-hidden>/</span>
-            <Link href={`/shop?category=${breadcrumb.slug}`} className="hover:text-primary">
+            <Link href={href(`/shop?category=${breadcrumb.slug}`)} className="hover:text-primary">
               {breadcrumb.name}
             </Link>
           </>
@@ -73,17 +102,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
 
         <div>
-          {breadcrumb ? (
-            <p className="eyebrow text-primary">{breadcrumb.name}</p>
-          ) : null}
+          {breadcrumb ? <p className="eyebrow text-primary">{breadcrumb.name}</p> : null}
           <h1 className="mt-2 text-title font-extrabold tracking-tight">{product.name}</h1>
 
-          <div className="mt-3 flex flex-wrap items-center gap-4">
-            <Rating value={product.rating} count={product.reviews_count} />
-            {product.sku ? (
-              <span className="text-xs text-muted-foreground">SKU {product.sku}</span>
-            ) : null}
-          </div>
+          {product.sku ? (
+            <p className="mt-3 text-xs text-muted-foreground">{t("product.sku", { sku: product.sku })}</p>
+          ) : null}
 
           <Price className="mt-5" value={product.price} compareAt={product.compare_at_price} size="lg" />
 
@@ -112,23 +136,23 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
       <div className="mt-16 grid gap-10 border-t border-border pt-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight">What&apos;s inside</h2>
+          <h2 className="text-xl font-extrabold tracking-tight">{t("product.whatsInside")}</h2>
           <p className="mt-4 max-w-prose whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">
             {product.description}
           </p>
 
-          {product.tags.length > 0 ? (
+          {tags.length > 0 ? (
             <div className="mt-7 flex flex-wrap gap-2">
-              {product.tags.map((tag) => (
+              {tags.map((tag) => (
                 <Link
                   key={tag.id}
-                  href={
+                  href={href(
                     tag.kind === "recipient"
                       ? `/shop?recipient=${tag.slug}`
                       : tag.kind === "occasion"
                         ? `/shop?occasion=${tag.slug}`
-                        : `/shop?vibe=${tag.slug}`
-                  }
+                        : `/shop?vibe=${tag.slug}`,
+                  )}
                   className="rounded-pill border border-border bg-surface px-3.5 py-1.5 text-xs font-bold text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
                 >
                   {tag.name}
@@ -139,20 +163,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
 
         <div className="space-y-6">
-          {[
-            {
-              title: "How it arrives",
-              body: "Wrapped in our signature kraft and ribbon with a handwritten card. No prices on the parcel — we keep those off, always.",
-            },
-            {
-              title: "Delivery",
-              body: "Same-day in Cairo and Giza when you order before 4pm, 1–3 working days across the other governorates. Track it live with your order number.",
-            },
-            {
-              title: "Changed your mind?",
-              body: "Tell us within 7 days and we will sort it — as long as the gift is unopened and untouched.",
-            },
-          ].map((item) => (
+          {details.map((item) => (
             <div key={item.title} className="rounded-card border border-border bg-surface p-5 shadow-hairline">
               <h3 className="text-sm font-bold">{item.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
@@ -161,16 +172,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
       </div>
 
-      {product.related.length > 0 ? (
+      {related.length > 0 ? (
         <div className="mt-16 border-t border-border pt-12">
           <SectionHeading
-            eyebrow="Goes well with"
-            title="You may also like"
-            action={{ href: "/shop", label: "Shop everything" }}
+            eyebrow={t("product.goesWellEyebrow")}
+            title={t("product.youMayLike")}
+            action={{ href: href("/shop"), label: t("product.shopEverything") }}
           />
           <ProductGrid>
-            {product.related.map((related) => (
-              <ProductCard key={related.id} product={related} />
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} />
             ))}
           </ProductGrid>
         </div>

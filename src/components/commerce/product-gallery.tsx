@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { ProductImage } from "@/components/commerce/product-image";
+import { useLocale } from "@/components/locale-provider";
 import type { ProductImage as ProductImageRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function ProductGallery({ images, name }: { images: ProductImageRow[]; name: string }) {
+  const { t } = useLocale();
   const [active, setActive] = React.useState(0);
   const hasMany = images.length > 1;
   const current = images[active];
@@ -30,7 +32,7 @@ export function ProductGallery({ images, name }: { images: ProductImageRow[]; na
               <button
                 type="button"
                 onClick={() => setActive(index)}
-                aria-label={`View image ${index + 1} of ${images.length}`}
+                aria-label={t("product.viewImage", { index: index + 1, count: images.length })}
                 aria-current={index === active ? "true" : undefined}
                 className={cn(
                   "block w-full overflow-hidden rounded-lg border-2 transition-colors",
@@ -41,7 +43,7 @@ export function ProductGallery({ images, name }: { images: ProductImageRow[]; na
               >
                 <ProductImage
                   path={image.storage_path}
-                  alt={image.alt_text ?? `${name} thumbnail ${index + 1}`}
+                  alt={image.alt_text ?? t("product.thumbnail", { name, index: index + 1 })}
                   caption={name}
                   sizes="80px"
                   className="aspect-square w-full"

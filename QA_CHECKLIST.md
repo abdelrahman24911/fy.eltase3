@@ -1,7 +1,7 @@
 # FL Tase3 — Pre-Launch QA, User Flows & Improvement Plan
 
 **Project:** FL Tase3 — Gifts in Egypt, wrapped properly  
-**Demo URL:** https://gifto-pi.vercel.app/  
+**Demo URL:** https://fy.eltase3.vercel.app/  
 **Purpose:** A living checklist for finishing the demo, testing the store end-to-end, and preparing it for a real client/business launch.
 
 > **Current context:** This is an in-progress demo. The logo, Instagram page, WhatsApp number, and real product images will be added later. Do not treat these as forgotten tasks; they are planned launch content. Any placeholder reviews, ratings, stock levels, delivery promises, contact details, or order counts must remain clearly demo-only until verified.
@@ -116,7 +116,7 @@ Only check an item after testing it. A page existing does not mean its functiona
 ### H. Launch and operations
 - [x] Confirm production environment variables and Supabase project are correct. (ref `mymlvbgvbogzubfvovwy`; envs on Vercel for all three environments)
 - [ ] Confirm the production deployment uses the intended branch and latest successful build.
-- [x] Test the deployed production URL, not only localhost. (https://gifto-pi.vercel.app — `/`, `/shop`, `/admin/login` 200; admin + staff logins pass; product data confirmed in HTML)
+- [x] Test the deployed production URL, not only localhost. (https://fy.eltase3.vercel.app — `/`, `/shop`, `/admin/login` 200; admin + staff logins pass; product data confirmed in HTML)
 - [ ] Verify custom domain and HTTPS if/when configured.
 - [ ] Verify backup/recovery approach for critical store data.
 - [ ] Define how orders, cancellations, returns, refunds, and customer support are handled.
@@ -389,7 +389,7 @@ Do not call the store production-ready until all applicable P0 items are checked
 
 **Last tested on:** 2026-10-10 (hosted deployment of migrations `…012`/`…013`/`…014` completed and smoke-verified against the live project; interactive device checklist pending, §10.4)  
 **Tested by:** opencode + user (deploy & logins)  
-**Environment / URL:** https://gifto-pi.vercel.app · Supabase ref `mymlvbgvbogzubfvovwy` · git `main` @ `6562c1b`  
+**Environment / URL:** https://fy.eltase3.vercel.app · Supabase ref `mymlvbgvbogzubfvovwy` · git `main` @ `6562c1b`  
 **Open P0 issues:** none — both P0 fixes are **deployed to the hosted project and smoke-verified there** (migrations `20261001000012_role_hardening.sql`, `20261001000013_order_trust_hardening.sql`, plus `20261001000014_role_guard_null_fix.sql` which fixed a hosted-only runtime regression in `…012`; all applied to `mymlvbgvbogzubfvovwy`)
 **Known limitations:** bespoke `next@16` conventions (see AGENTS.md); no custom 404/error pages; tracking has no ownership check; statuses/shipping/time data are demo-only until business verifies (see §10.3–10.4); `npm run build` currently fails at the `/checkout`/`/cart` prerender with "Invalid API key" — **root cause identified: the `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` is stale/revoked** (the project's current anon key was validated via REST; updating `.env.local` should fix the build — not caused by either fix); a Supabase CLI access token (`sbp_…`) was pasted into the session chat and **should be revoked** in the dashboard; delivery-fee values live in both `src/lib/constants.ts` and the DB `delivery_fees` table — keep in sync when rates change
 

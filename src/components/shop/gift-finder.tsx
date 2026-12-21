@@ -23,7 +23,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { FacetTag } from "@/lib/data/tags";
+import type { TranslationKey } from "@/lib/i18n";
 import { shopHref } from "@/lib/shop-params";
+import { useLocale } from "@/components/locale-provider";
 import { cn } from "@/lib/utils";
 
 type Kind = "recipient" | "occasion" | "vibe";
@@ -47,10 +49,10 @@ const ICONS: Record<string, LucideIcon> = {
   crazy: Zap,
 };
 
-const STEPS: { kind: Kind; title: string; subtitle: string }[] = [
-  { kind: "recipient", title: "Who's it for?", subtitle: "This helps us match the right surprise." },
-  { kind: "occasion", title: "What's the occasion?", subtitle: "Every box loves a reason to be opened." },
-  { kind: "vibe", title: "Pick a vibe", subtitle: "Last question — we promise." },
+const STEPS: { kind: Kind; eyebrowKey: TranslationKey; titleKey: TranslationKey; subtitleKey: TranslationKey }[] = [
+  { kind: "recipient", eyebrowKey: "shop.filterWho", titleKey: "giftFinder.whoTitle", subtitleKey: "giftFinder.whoSub" },
+  { kind: "occasion", eyebrowKey: "shop.filterOccasion", titleKey: "giftFinder.occasionTitle", subtitleKey: "giftFinder.occasionSub" },
+  { kind: "vibe", eyebrowKey: "shop.filterVibe", titleKey: "giftFinder.vibeTitle", subtitleKey: "giftFinder.vibeSub" },
 ];
 
 type Answers = Record<Kind, string>;
@@ -63,6 +65,7 @@ export function GiftFinder({
   initialTag?: string;
 }) {
   const router = useRouter();
+  const { t, locale } = useLocale();
 
   const [answers, setAnswers] = React.useState<Answers>(() => {
     const chosen = initialTag || "";
@@ -92,7 +95,7 @@ export function GiftFinder({
   }
 
   function finish(final: Answers) {
-    router.push(shopHref({ ...final, sort: "featured" }));
+    router.push(shopHref({ ...final, sort: "featured" }, locale));
   }
 
   const stepIndex = Math.min(step, 3);
@@ -119,11 +122,11 @@ export function GiftFinder({
           disabled={stepIndex === 0}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
         >
-          <ArrowLeft className="size-4" aria-hidden />
-          Back
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
+          {t("common.back")}
         </button>
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Question {stepIndex + 1} of 3
+          {t("giftFinder.questionOf", { current: stepIndex + 1, total: 3 })}
         </p>
       </div>
 
@@ -133,7 +136,7 @@ export function GiftFinder({
         aria-valuenow={progress}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label="Gift finder progress"
+        aria-label={t("giftFinder.progressAria")}
       >
         <div
           className="h-full rounded-full bg-primary transition-all duration-300"
@@ -142,11 +145,11 @@ export function GiftFinder({
       </div>
 
       <div key={current.kind} className="pt-7">
-        <p className="eyebrow text-primary">{STEPS[stepIndex].kind}</p>
+        <p className="eyebrow text-primary">{t(current.eyebrowKey)}</p>
         <h3 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground">
-          {current.title}
+          {t(current.titleKey)}
         </h3>
-        <p className="mt-1.5 text-sm text-muted-foreground">{current.subtitle}</p>
+        <p className="mt-1.5 text-sm text-muted-foreground">{t(current.subtitleKey)}</p>
 
         <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {options[current.kind].map((tag) => {
@@ -177,7 +180,7 @@ export function GiftFinder({
                   {tag.name}
                 </span>
                 <span className="text-[11px] text-muted-foreground">
-                  {tag.product_count} {tag.product_count === 1 ? "gift" : "gifts"}
+                  {tag.product_count} {t(tag.product_count === 1 ? "giftFinder.giftOne" : "giftFinder.giftsMany")}
                 </span>
               </button>
             );
@@ -199,13 +202,9 @@ function ReviewAnswers({
   onEdit: (kind: Kind) => void;
   onFinish: () => void;
 }) {
+  const { t } = useLocale();
   const labelOf = (kind: Kind) =>
     options[kind].find((tag) => tag.slug === answers[kind])?.name ?? "";
-
-  const rows: { kind: Kind; label: string }[] = STEPS.map((s) => ({
-    kind: s.kind,
-    label: `${s.title} — ${labelOf(s.kind)}`,
-  }));
 
   return (
     <div className="rounded-card border border-border bg-surface p-6 text-center shadow-hairline sm:p-10">
@@ -213,25 +212,25 @@ function ReviewAnswers({
         <Sparkles className="size-7" aria-hidden />
       </div>
       <h3 className="mt-5 text-2xl font-extrabold tracking-tight text-foreground">
-        Perfect — here&apos;s your gifting brief
+        {t("giftFinder.briefTitle")}
       </h3>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Verify the answers and browse your shortlist.
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("giftFinder.briefDescription")}</p>
 
-      <ul className="mx-auto mt-7 max-w-md space-y-2.5 text-left">
-        {rows.map((row) => (
+      <ul className="mx-auto mt-7 max-w-md space-y-2.5 text-start">
+        {STEPS.map((s) => (
           <li
-            key={row.kind}
+            key={s.kind}
             className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-muted px-4 py-3"
           >
-            <span className="text-sm font-semibold text-foreground">{row.label}</span>
+            <span className="text-sm font-semibold text-foreground">
+              {t(s.titleKey)} — {labelOf(s.kind)}
+            </span>
             <button
               type="button"
-              onClick={() => onEdit(row.kind)}
+              onClick={() => onEdit(s.kind)}
               className="shrink-0 text-xs font-bold text-primary hover:underline"
             >
-              Edit
+              {t("common.edit")}
             </button>
           </li>
         ))}
@@ -242,8 +241,8 @@ function ReviewAnswers({
         onClick={onFinish}
         className="mt-8 inline-flex items-center gap-2 rounded-pill bg-primary px-8 py-3.5 text-sm font-bold text-white shadow-card transition-colors hover:bg-primary-hover"
       >
-        Show me gifts
-        <ArrowRight className="size-4" aria-hidden />
+        {t("giftFinder.showGifts")}
+        <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
       </button>
     </div>
   );

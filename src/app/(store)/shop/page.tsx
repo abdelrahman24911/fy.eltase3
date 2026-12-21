@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PackageSearch } from "lucide-react";
 import { BUDGET_TIERS, BRAND } from "@/lib/constants";
-import { listCategories } from "@/lib/data/categories";
-import { getFacetsByKind } from "@/lib/data/tags";
+import { budgetLabel, getI18n, localePath, type Locale } from "@/lib/i18n";
+import { localizeCategory, localizeTag } from "@/lib/i18n-catalog";
+import { listCategories, type CategoryWithCount } from "@/lib/data/categories";
+import { getFacetsByKind, type FacetTag } from "@/lib/data/tags";
 import { listProducts, type ProductSort } from "@/lib/data/products";
+import type { TagKind } from "@/lib/types";
 import {
   activeChips,
   activeFilterCount,
-  CLEAR_ALL_HREF,
+  clearAllShopHref,
   parseShopParams,
   shopHref,
   shopParams,
@@ -26,39 +29,63 @@ interface ShopPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export async function generateMetadata({ searchParams }: ShopPageProps): Promise<Metadata> {
-  const params = parseShopParams(await searchParams);
-  const heading = await resolveHeading(params);
-
-  return {
-    title: `${heading} · ${BRAND.name} — Gifts in Egypt`,
-    description: `Browse ${heading.toLowerCase()} gifts, wrapped and delivered across Egypt.`,
-  };
-}
-
-async function resolveHeading(params: ReturnType<typeof parseShopParams>) {
-  if (params.q) return `Results for “${params.q}”`;
+function headingFor(
+  params: ReturnType<typeof parseShopParams>,
+  locale: Locale,
+  categories: CategoryWithCount[],
+  facets: Record<TagKind, FacetTag[]>,
+): string {
+  const t = getI18n(locale).t;
+  if (params.q) return t("shop.resultsFor", { query: params.q });
   if (params.budget) {
-    return BUDGET_TIERS.find((tier) => tier.slug === params.budget)?.label ?? "Gifts by budget";
+    const tier = BUDGET_TIERS.find((candidate) => candidate.slug === params.budget);
+    return tier ? budgetLabel(locale, tier.slug) : t("shop.headingFallback");
   }
   if (params.category) {
-    const categories = await listCategories();
-    return categories.find((category) => category.slug === params.category)?.name ?? "All gifts";
+    return categories.find((category) => category.slug === params.category)?.name ?? t("shop.allGifts");
   }
   for (const kind of ["recipient", "occasion", "vibe"] as const) {
     const slug = params[kind];
     if (!slug) continue;
-    const facets = await getFacetsByKind();
     const match = facets[kind].find((tag) => tag.slug === slug);
     if (match) return match.name;
   }
-  return "All gifts";
+  return t("shop.allGifts");
+}
+
+export async function shopMetadata(
+  locale: Locale,
+  searchParams: ShopPageProps["searchParams"],
+): Promise<Metadata> {
+  const params = parseShopParams(await searchParams);
+  const [categories, facets] = await Promise.all([listCategories(), getFacetsByKind()]);
+  const localizedCategories = categories.map((category) =>
+    locale === "ar" ? { ...category, ...localizeCategory(locale, category) } : category,
+  );
+  const localizedFacets = {
+    recipient: facets.recipient.map((tag) => localizeTag(locale, tag)),
+    occasion: facets.occasion.map((tag) => localizeTag(locale, tag)),
+    vibe: facets.vibe.map((tag) => localizeTag(locale, tag)),
+    general: facets.general.map((tag) => localizeTag(locale, tag)),
+  };
+  const heading = headingFor(params, locale, localizedCategories, localizedFacets);
+  const { t } = getI18n(locale);
+
+  return {
+    title: t("shop.metaTitle", { heading, name: BRAND.name }),
+    description: t("shop.metaDescription", { heading }),
+    alternates: { canonical: localePath(locale, "/shop") },
+  };
+}
+
+export async function generateMetadata({ searchParams }: ShopPageProps): Promise<Metadata> {
+  return shopMetadata("en", searchParams);
 }
 
 function sanitize(
   params: ReturnType<typeof parseShopParams>,
-  categories: Awaited<ReturnType<typeof listCategories>>,
-  facets: Awaited<ReturnType<typeof getFacetsByKind>>,
+  categories: CategoryWithCount[],
+  facets: Record<TagKind, FacetTag[]>,
 ): ReturnType<typeof parseShopParams> {
   const knownCategories = new Set(categories.map((category) => category.slug));
   const knownTags = new Set(
@@ -76,11 +103,22 @@ function sanitize(
   };
 }
 
-export default async function ShopPage({ searchParams }: ShopPageProps) {
+export default function ShopPage({ searchParams }: ShopPageProps) {
+  return <ShopContent locale="en" searchParams={searchParams} />;
+}
+
+export async function ShopContent({
+  locale,
+  searchParams,
+}: {
+  locale: Locale;
+  searchParams: ShopPageProps["searchParams"];
+}) {
+  const { t, href } = getI18n(locale);
   const requested = parseShopParams(await searchParams);
 
-  const [categories, facets] = await Promise.all([listCategories(), getFacetsByKind()]);
-  const params = sanitize(requested, categories, facets);
+  const [categoriesRaw, facetsRaw] = await Promise.all([listCategories(), getFacetsByKind()]);
+  const params = sanitize(requested, categoriesRaw, facetsRaw);
 
   const result = await listProducts({
     search: params.q || undefined,
@@ -93,26 +131,34 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     page: params.page,
   });
 
-  const heading = await resolveHeading(params);
+  const categories = categoriesRaw.map((category) => localizeCategory(locale, category));
+  const facets: Record<TagKind, FacetTag[]> = {
+    recipient: facetsRaw.recipient.map((tag) => localizeTag(locale, tag)),
+    occasion: facetsRaw.occasion.map((tag) => localizeTag(locale, tag)),
+    vibe: facetsRaw.vibe.map((tag) => localizeTag(locale, tag)),
+    general: facetsRaw.general.map((tag) => localizeTag(locale, tag)),
+  };
+
+  const heading = headingFor(params, locale, categories, facets);
   const labels = {
     categories: Object.fromEntries(categories.map((category) => [category.slug, category.name])),
     tags: Object.fromEntries(
       [...facets.recipient, ...facets.occasion, ...facets.vibe].map((tag) => [tag.slug, tag.name]),
     ),
+    budgets: Object.fromEntries(BUDGET_TIERS.map((tier) => [tier.slug, budgetLabel(locale, tier.slug)])),
   };
-  const chips = activeChips(params, labels);
+  const chips = activeChips(params, labels, locale);
   const activeCount = activeFilterCount(params);
+  const clearHref = clearAllShopHref(locale);
 
-  const hrefFor = (page: number) => shopHref(shopParams(params, { page }));
-  const panel = (
-    <FilterPanel params={params} categories={categories} facets={facets} />
-  );
+  const hrefFor = (page: number) => shopHref(shopParams(params, { page }), locale);
+  const panel = <FilterPanel params={params} categories={categories} facets={facets} />;
 
   return (
     <Section className="py-10 sm:py-12">
       <nav aria-label="Breadcrumb" className="eyebrow mb-4 text-muted-foreground">
-        <Link href="/" className="hover:text-primary">
-          Home
+        <Link href={href("/")} className="hover:text-primary">
+          {t("common.home")}
         </Link>
         <span className="mx-2" aria-hidden>
           /
@@ -124,8 +170,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           <h1 className="text-title font-extrabold tracking-tight">{heading}</h1>
           <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">
             {result.total === 0
-              ? "No gifts match these filters."
-              : `${result.total} ${result.total === 1 ? "gift" : "gifts"} · page ${result.page} of ${result.pageCount}`}
+              ? t("shop.noMatches")
+              : result.total === 1
+                ? t("shop.countOne", { page: result.page, pageCount: result.pageCount })
+                : t("shop.countMany", {
+                    count: result.total,
+                    page: result.page,
+                    pageCount: result.pageCount,
+                  })}
           </p>
         </div>
 
@@ -149,16 +201,16 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               >
                 {chip.label}
                 <span aria-hidden>×</span>
-                <span className="sr-only">Remove filter</span>
+                <span className="sr-only">{t("shop.removeFilter")}</span>
               </Link>
             </li>
           ))}
           <li>
             <Link
-              href={CLEAR_ALL_HREF}
+              href={clearHref}
               className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-bold text-muted-foreground transition-colors hover:text-primary"
             >
-              Clear all
+              {t("shop.clearAll")}
             </Link>
           </li>
         </ul>
@@ -167,14 +219,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-10">
         <aside className="hidden lg:block">
           <div className="sticky top-32 rounded-card border border-border bg-surface p-5 shadow-hairline">
-            <p className="eyebrow mb-5 text-muted-foreground">Refine</p>
+            <p className="eyebrow mb-5 text-muted-foreground">{t("shop.refine")}</p>
             {panel}
           </div>
         </aside>
 
         <div>
           <div className="mb-6 flex items-center justify-between gap-4 lg:hidden">
-            <p className="text-sm text-muted-foreground">Sort</p>
+            <p className="text-sm text-muted-foreground">{t("shop.sort")}</p>
             <div className="min-w-52">
               <SortSelect value={params.sort} />
             </div>
@@ -198,32 +250,31 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                 pageCount={result.pageCount}
                 hrefFor={hrefFor}
                 className="mt-12"
+                locale={locale}
               />
             </>
           ) : (
             <EmptyState
               icon={<PackageSearch className="size-7" aria-hidden />}
-              title="Nothing matches — yet"
+              title={t("shop.nothingTitle")}
               description={
-                chips.length > 0
-                  ? "Try removing a filter or two. There are plenty of other gifts waiting."
-                  : "We have nothing in this section right now. Browse everything instead."
+                chips.length > 0 ? t("shop.nothingWithFilters") : t("shop.nothingNoFilters")
               }
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   {chips.length > 0 ? (
                     <Link
-                      href={CLEAR_ALL_HREF}
+                      href={clearHref}
                       className="inline-flex h-11 items-center rounded-pill border border-border-strong px-5 text-sm font-bold transition-colors hover:border-foreground/30"
                     >
-                      Clear filters
+                      {t("shop.clearFilters")}
                     </Link>
                   ) : null}
                   <Link
-                    href="/gift-finder"
+                    href={href("/gift-finder")}
                     className="inline-flex h-11 items-center rounded-pill bg-primary px-5 text-sm font-bold text-white transition-colors hover:bg-primary-hover"
                   >
-                    Try the gift finder
+                    {t("shop.tryFinder")}
                   </Link>
                 </div>
               }

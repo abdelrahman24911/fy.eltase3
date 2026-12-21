@@ -1,20 +1,23 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowRight, Star, Truck, ShieldCheck, Gift } from "lucide-react";
+import { ArrowRight, PackageCheck, ShieldCheck, Gift, Truck } from "lucide-react";
 import { formatEGP } from "@/lib/utils";
 import type { ProductSummary } from "@/lib/types";
+import { useLocale } from "@/components/locale-provider";
 import { ProductImage } from "@/components/commerce/product-image";
 import { Price } from "@/components/commerce/price";
 
-const trust = [
-  { icon: Star, label: "4.9/5 from 1,200+ orders" },
-  { icon: Truck, label: "Delivered across 27 governorates" },
-  { icon: ShieldCheck, label: "Cash on delivery available" },
-  { icon: Gift, label: "Wrapped by hand, ready to give" },
-];
-
 export function Hero({ featured }: { featured: ProductSummary[] }) {
+  const { t, href } = useLocale();
   const [lead, ...rest] = featured;
   const floats = rest.slice(0, 2);
+  const trust = [
+    { icon: Truck, label: t("hero.trust1") },
+    { icon: ShieldCheck, label: t("hero.trust2") },
+    { icon: Gift, label: t("hero.trust3") },
+    { icon: PackageCheck, label: t("hero.trust4") },
+  ];
 
   return (
     <section className="relative overflow-hidden border-b border-border">
@@ -27,33 +30,35 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
         <div>
           <p className="eyebrow inline-flex items-center gap-2 rounded-pill border border-border bg-surface px-3 py-1.5 text-muted-foreground">
             <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-            The gift that says what you don&apos;t know how to say
+            {t("hero.eyebrow")}
           </p>
 
           <h1 className="mt-6 text-display font-black tracking-tight text-foreground">
-            Gifts that land
-            <span className="block text-primary">the way you meant them.</span>
+            {t("hero.title1")}
+            <span className="block text-primary">{t("hero.title2")}</span>
           </h1>
 
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Curated boxes, personalised keepsakes and last-minute saviours — picked by people,
-            wrapped by hand, delivered anywhere in Egypt.
+            {t("hero.description")}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/shop"
+              href={href("/shop")}
               className="group inline-flex h-13 items-center gap-2 rounded-pill bg-primary px-7 text-base font-bold text-white shadow-card transition-colors hover:bg-primary-hover"
             >
-              Shop all gifts
-              <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              {t("hero.shopAll")}
+              <ArrowRight
+                className="size-5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                aria-hidden
+              />
             </Link>
             <Link
-              href="/gift-finder"
+              href={href("/gift-finder")}
               className="inline-flex h-13 items-center gap-2 rounded-pill border border-border-strong bg-surface px-7 text-base font-bold text-foreground transition-colors hover:border-foreground/30 hover:bg-surface-muted"
             >
               <Gift className="size-5 text-primary" aria-hidden />
-              Find the right gift
+              {t("hero.findGift")}
             </Link>
           </div>
 
@@ -73,7 +78,7 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
           <div className="grid grid-cols-2 gap-4 sm:gap-5">
             {lead ? (
               <Link
-                href={`/product/${lead.slug}`}
+                href={href(`/product/${lead.slug}`)}
                 className="group col-span-2 relative overflow-hidden rounded-2xl border border-border bg-surface p-3 shadow-card transition-shadow hover:shadow-pop sm:col-span-1"
               >
                 <ProductImage
@@ -85,7 +90,7 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
                   className="aspect-[4/5] w-full rounded-xl"
                 />
                 <div className="mt-3 px-1 pb-1">
-                  <p className="eyebrow text-primary">Best seller</p>
+                  <p className="eyebrow text-primary">{t("hero.bestSeller")}</p>
                   <h3 className="mt-1.5 line-clamp-2 text-sm font-bold leading-snug group-hover:text-primary">
                     {lead.name}
                   </h3>
@@ -98,7 +103,7 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
               {floats.map((product, index) => (
                 <Link
                   key={product.id}
-                  href={`/product/${product.slug}`}
+                  href={href(`/product/${product.slug}`)}
                   className="group overflow-hidden rounded-2xl border border-border bg-surface p-2.5 shadow-hairline transition-shadow hover:shadow-card"
                 >
                   <ProductImage
@@ -121,9 +126,9 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
             </div>
           </div>
 
-          {lead ? (
-            <span className="absolute -bottom-4 left-4 rotate-[-3deg] rounded-pill border border-border bg-accent px-4 py-2 text-xs font-black uppercase tracking-wider text-accent-foreground shadow-pop sm:left-8">
-              From {formatEGP(Math.min(...featured.map((p) => Number(p.price))))}
+          {lead && featured.length > 0 ? (
+            <span className="absolute -bottom-4 start-4 rotate-[-3deg] rounded-pill border border-border bg-accent px-4 py-2 text-xs font-black uppercase tracking-wider text-accent-foreground shadow-pop sm:start-8">
+              {t("hero.from", { amount: formatEGP(Math.min(...featured.map((p) => Number(p.price)))) })}
             </span>
           ) : null}
         </div>

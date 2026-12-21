@@ -1,9 +1,10 @@
 "use client";
 
-import * as React from "react";
+import { useActionState } from "react";
 import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { useLocale } from "@/components/locale-provider";
 import { updateProfile, type ProfileState } from "@/app/(store)/account/actions";
 
 /**
@@ -20,7 +21,8 @@ export function AccountSetup({
   phone: string;
   email: string;
 }) {
-  const [state, formAction, pending] = React.useActionState<ProfileState, FormData>(
+  const { t, locale } = useLocale();
+  const [state, formAction, pending] = useActionState<ProfileState, FormData>(
     updateProfile,
     null,
   );
@@ -28,12 +30,12 @@ export function AccountSetup({
   return (
     <section className="max-w-xl rounded-card border border-border bg-surface p-6 shadow-hairline sm:p-8">
       <p className="text-sm text-muted-foreground">
-        Signed in as <span className="font-semibold text-foreground">{email}</span>. Add your
-        details to start tracking orders made with this email.
+        {t("account.signedInAs", { email })}
       </p>
 
       <form action={formAction} className="mt-6 space-y-4">
-        <Field label="Full name" htmlFor="setup_name" required>
+        <input type="hidden" name="locale" value={locale} />
+        <Field label={t("account.fullName")} htmlFor="setup_name" required>
           <Input
             id="setup_name"
             name="full_name"
@@ -43,7 +45,7 @@ export function AccountSetup({
             required
           />
         </Field>
-        <Field label="Phone" htmlFor="setup_phone" required hint="Used for delivery calls.">
+        <Field label={t("account.phone")} htmlFor="setup_phone" required hint={t("account.phoneHint")}>
           <Input
             id="setup_phone"
             name="phone"
@@ -65,7 +67,7 @@ export function AccountSetup({
         ) : null}
         <Button type="submit" variant="primary" size="sm" disabled={pending}>
           <Save className="size-4" aria-hidden />
-          {pending ? "Saving…" : "Create my profile"}
+          {pending ? t("account.saving") : t("account.createProfile")}
         </Button>
       </form>
     </section>

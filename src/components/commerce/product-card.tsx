@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
-import { cn, truncate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { ProductSummary } from "@/lib/types";
+import { useLocale } from "@/components/locale-provider";
+import { localizeProductSummary } from "@/lib/i18n-catalog";
 import { Badge } from "@/components/ui/badge";
 import { Price } from "@/components/commerce/price";
-import { Rating } from "@/components/commerce/rating";
 import { ProductImage } from "@/components/commerce/product-image";
 
 export interface ProductCardProps {
@@ -17,19 +20,21 @@ export interface ProductCardProps {
 }
 
 export function ProductCard({
-  product,
+  product: rawProduct,
   sizes = "(max-width: 768px) 50vw, 33vw",
   priority,
   className,
   hideCategory,
 }: ProductCardProps) {
+  const { t, href, locale } = useLocale();
+  const product = localizeProductSummary(locale, rawProduct);
   const soldOut = product.stock_quantity <= 0;
   const category = product.categories[0];
 
   return (
     <article className={cn("group relative", className)}>
       <Link
-        href={`/product/${product.slug}`}
+        href={href(`/product/${product.slug}`)}
         className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         aria-label={`${product.name}, ${product.price} EGP`}
       >
@@ -43,22 +48,22 @@ export function ProductCard({
             className="aspect-square w-full transition-transform duration-300 group-hover:scale-[1.03]"
           />
 
-          <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+          <div className="absolute start-3 top-3 flex flex-col items-start gap-1.5">
             {soldOut ? (
-              <Badge variant="destructive">Sold out</Badge>
+              <Badge variant="destructive">{t("product.soldOut")}</Badge>
             ) : product.is_best_seller ? (
-              <Badge variant="primary">Best seller</Badge>
+              <Badge variant="primary">{t("product.badgeBestSeller")}</Badge>
             ) : product.is_featured ? (
-              <Badge variant="accent">Featured</Badge>
+              <Badge variant="accent">{t("product.badgeFeatured")}</Badge>
             ) : null}
             {!soldOut && product.stock_quantity <= product.low_stock_threshold ? (
-              <Badge variant="warning">Low stock</Badge>
+              <Badge variant="warning">{t("product.badgeLowStock")}</Badge>
             ) : null}
           </div>
 
           {!soldOut && product.compare_at_price ? (
-            <span className="absolute right-3 top-3 rounded-pill bg-foreground/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
-              Sale
+            <span className="absolute end-3 top-3 rounded-pill bg-foreground/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
+              {t("product.badgeSale")}
             </span>
           ) : null}
         </div>
@@ -72,13 +77,12 @@ export function ProductCard({
           </h3>
           {product.short_description ? (
             <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
-              {truncate(product.short_description, 70)}
+              {product.short_description}
             </p>
           ) : null}
 
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
             <Price value={product.price} compareAt={product.compare_at_price} size="sm" />
-            <Rating value={product.rating} count={product.reviews_count} showValue={false} />
           </div>
         </div>
       </Link>

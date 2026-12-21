@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { getI18n, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface PaginationProps {
@@ -8,6 +9,7 @@ interface PaginationProps {
   /** Builds the href for a 1-based page number, keeping every other filter. */
   hrefFor: (page: number) => string;
   className?: string;
+  locale?: Locale;
 }
 
 function pageWindow(page: number, pageCount: number): (number | "gap")[] {
@@ -26,15 +28,18 @@ function pageWindow(page: number, pageCount: number): (number | "gap")[] {
   return out;
 }
 
-export function Pagination({ page, pageCount, hrefFor, className }: PaginationProps) {
+export function Pagination({ page, pageCount, hrefFor, className, locale = "en" }: PaginationProps) {
   if (pageCount <= 1) return null;
 
+  const { t } = getI18n(locale);
   const items = pageWindow(page, pageCount);
+  const PreviousIcon = locale === "ar" ? ChevronRight : ChevronLeft;
+  const NextIcon = locale === "ar" ? ChevronLeft : ChevronRight;
 
   return (
-    <nav aria-label="Pagination" className={cn("flex flex-wrap items-center justify-center gap-1.5", className)}>
-      <PageLink href={hrefFor(Math.max(1, page - 1))} disabled={page <= 1} label="Previous page">
-        <ChevronLeft className="size-4" aria-hidden />
+    <nav aria-label={t("pagination.label")} className={cn("flex flex-wrap items-center justify-center gap-1.5", className)}>
+      <PageLink href={hrefFor(Math.max(1, page - 1))} disabled={page <= 1} label={t("pagination.previous")}>
+        <PreviousIcon className="size-4" aria-hidden />
       </PageLink>
 
       {items.map((item, index) =>
@@ -47,15 +52,15 @@ export function Pagination({ page, pageCount, hrefFor, className }: PaginationPr
             key={item}
             href={hrefFor(item)}
             current={item === page}
-            label={`Page ${item}`}
+            label={t("pagination.page", { page: item })}
           >
             {item}
           </PageLink>
         ),
       )}
 
-      <PageLink href={hrefFor(Math.min(pageCount, page + 1))} disabled={page >= pageCount} label="Next page">
-        <ChevronRight className="size-4" aria-hidden />
+      <PageLink href={hrefFor(Math.min(pageCount, page + 1))} disabled={page >= pageCount} label={t("pagination.next")}>
+        <NextIcon className="size-4" aria-hidden />
       </PageLink>
     </nav>
   );

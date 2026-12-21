@@ -42,7 +42,7 @@ export function AdminLoginForm({ next }: { next?: string }) {
               name="email"
               type="email"
               autoComplete="email"
-              placeholder="you@fltase3.com"
+              placeholder="staff@example.com"
               className="pl-10"
               required
               autoFocus

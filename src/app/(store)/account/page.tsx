@@ -1,18 +1,31 @@
-export const instant = false;
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getI18n, type Locale } from "@/lib/i18n";
 import { Section, SectionHeading } from "@/components/ui/section";
-import { AccountContent } from "@/components/account/account-content";
+import { AccountContent as AccountPanel } from "@/components/account/account-content";
 import { AccountSetup } from "@/components/account/account-setup";
 import { getCustomerAccount } from "@/lib/data/account";
 import { getSession } from "@/lib/data/auth";
-import { notFound } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "My Account",
-  description: "Your FL Tase3 profile, order history and saved gifts.",
-};
+export const instant = false;
 
-export default async function AccountPage() {
+export function accountMetadata(locale: Locale): Metadata {
+  const t = getI18n(locale).t;
+  return {
+    title: t("account.metaTitle"),
+    description: t("account.metaDescription"),
+    alternates: { canonical: locale === "ar" ? "/ar/account" : "/account" },
+  };
+}
+
+export const metadata: Metadata = accountMetadata("en");
+
+export default function AccountPage() {
+  return <AccountPageContent locale="en" />;
+}
+
+export async function AccountPageContent({ locale }: { locale: Locale }) {
+  const { t } = getI18n(locale);
   const account = await getCustomerAccount();
 
   if (!account) {
@@ -27,9 +40,9 @@ export default async function AccountPage() {
     return (
       <Section>
         <SectionHeading
-          eyebrow="My account"
-          title="Finish setting up your account"
-          description="Add your details once and every order made with your email is tracked here."
+          eyebrow={t("account.eyebrow")}
+          title={t("account.setupTitle")}
+          description={t("account.setupDescription")}
         />
         <div className="mt-10">
           <AccountSetup fullName={fullName} phone={phone} email={user.email ?? ""} />
@@ -41,12 +54,14 @@ export default async function AccountPage() {
   return (
     <Section>
       <SectionHeading
-        eyebrow="My account"
-        title={`Hey, ${account.customer.full_name ?? "there"}`}
-        description="Manage your details and follow every gift order in one place."
+        eyebrow={t("account.eyebrow")}
+        title={t("account.greeting", {
+          name: account.customer.full_name ?? t("account.greetingFallback"),
+        })}
+        description={t("account.description")}
       />
       <div className="mt-10">
-        <AccountContent customer={account.customer} orders={account.orders} />
+        <AccountPanel customer={account.customer} orders={account.orders} />
       </div>
     </Section>
   );

@@ -1,10 +1,10 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { useShop } from "@/components/shop/shop-provider";
+import { useLocale } from "@/components/locale-provider";
 import { ProductImage } from "@/components/commerce/product-image";
 import { Quantity } from "@/components/commerce/quantity";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { FREE_DELIVERY_THRESHOLD } from "@/lib/constants";
 import { formatEGP } from "@/lib/utils";
 
 export function CartView() {
+  const { t, href } = useLocale();
   const { hydrated, lines, subtotal, count, setQuantity, removeLine } = useShop();
   const router = useRouter();
 
@@ -37,9 +38,9 @@ export function CartView() {
           {lines.map((line) => (
             <li key={line.key} className="flex gap-4 py-5 sm:gap-5">
               <Link
-                href={`/product/${line.slug}`}
+                href={href(`/product/${line.slug}`)}
                 className="shrink-0 overflow-hidden rounded-card border border-border bg-surface"
-                aria-label={`${line.name} — view product`}
+                aria-label={t("cart.viewProduct", { name: line.name })}
               >
                 <ProductImage
                   path={line.imageUrl}
@@ -53,7 +54,7 @@ export function CartView() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <Link
-                      href={`/product/${line.slug}`}
+                      href={href(`/product/${line.slug}`)}
                       className="text-sm font-bold leading-snug text-foreground hover:text-primary sm:text-[15px]"
                     >
                       {line.name}
@@ -78,7 +79,7 @@ export function CartView() {
                     type="button"
                     onClick={() => removeLine(line.key)}
                     className="rounded-md p-1.5 text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-2 focus-visible:outline-ring"
-                    aria-label={`Remove ${line.name} from cart`}
+                    aria-label={t("cart.removeItem", { name: line.name })}
                   >
                     <Trash2 className="size-4" aria-hidden />
                   </button>
@@ -102,12 +103,11 @@ export function CartView() {
       </div>
 
       <aside className="rounded-card border border-border bg-surface p-6 shadow-hairline lg:sticky lg:top-28">
-        <h2 className="text-base font-extrabold text-foreground">Order summary</h2>
+        <h2 className="text-base font-extrabold text-foreground">{t("cart.summary")}</h2>
         {freeRemaining > 0 ? (
           <div className="mt-4">
             <p className="text-xs text-muted-foreground">
-              Add <strong className="text-foreground">{formatEGP(freeRemaining)}</strong> more for
-              free delivery
+              {t("cart.addForFree", { amount: formatEGP(freeRemaining) })}
             </p>
             <div
               className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-muted"
@@ -115,7 +115,7 @@ export function CartView() {
               aria-valuenow={freeProgress}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-label="Progress toward free delivery"
+              aria-label={t("cart.progressAria")}
             >
               <div
                 className="h-full rounded-full bg-primary transition-all duration-500"
@@ -125,23 +125,23 @@ export function CartView() {
           </div>
         ) : (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-pill bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
-            Free delivery unlocked
+            {t("cart.freeUnlocked")}
           </p>
         )}
 
         <dl className="mt-5 space-y-2.5 text-sm">
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Items ({count})</dt>
+            <dt className="text-muted-foreground">{t("cart.items", { count })}</dt>
             <dd className="font-semibold tabular-nums">{formatEGP(subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Delivery</dt>
+            <dt className="text-muted-foreground">{t("cart.delivery")}</dt>
             <dd className="font-semibold tabular-nums">
-              {freeRemaining > 0 ? "at checkout" : "FREE"}
+              {freeRemaining > 0 ? t("cart.atCheckout") : t("common.free")}
             </dd>
           </div>
           <div className="flex justify-between border-t border-border pt-3">
-            <dt className="font-bold text-foreground">Total</dt>
+            <dt className="font-bold text-foreground">{t("cart.total")}</dt>
             <dd className="text-lg font-extrabold tabular-nums text-foreground">
               {formatEGP(subtotal)}
             </dd>
@@ -151,16 +151,16 @@ export function CartView() {
         <Button
           className="mt-5 w-full"
           size="lg"
-          onClick={() => router.push("/checkout")}
+          onClick={() => router.push(href("/checkout"))}
         >
-          Continue to checkout
-          <ArrowRight className="size-4" aria-hidden />
+          {t("cart.continueCheckout")}
+          <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
         </Button>
         <Link
-          href="/shop"
+          href={href("/shop")}
           className="mt-3 block text-center text-xs font-semibold text-primary hover:underline"
         >
-          Keep shopping
+          {t("cart.keepShopping")}
         </Link>
       </aside>
     </div>
@@ -168,24 +168,23 @@ export function CartView() {
 }
 
 function EmptyCart() {
+  const { t, href } = useLocale();
   return (
     <div className="mx-auto max-w-md text-center">
       <div className="mx-auto grid size-16 place-items-center rounded-full bg-surface-muted">
         <ShoppingBag className="size-7 text-muted-foreground" aria-hidden />
       </div>
-      <h2 className="mt-5 text-xl font-extrabold text-foreground">Your cart is empty</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Discover thoughtful gifts and personalize them the way your loved ones would love.
-      </p>
+      <h2 className="mt-5 text-xl font-extrabold text-foreground">{t("cart.emptyTitle")}</h2>
+      <p className="mt-2 text-sm text-muted-foreground">{t("cart.emptyDescription")}</p>
       <Link
-        href="/shop"
+        href={href("/shop")}
         className="mt-6 inline-flex items-center gap-2 rounded-pill bg-primary px-7 py-3 text-sm font-bold text-white transition-colors hover:bg-primary/90"
       >
-        Start shopping
-        <ArrowRight className="size-4" aria-hidden />
+        {t("cart.startShopping")}
+        <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
       </Link>
       <p className="mt-6 text-xs text-muted-foreground">
-        Free delivery on orders over {formatEGP(FREE_DELIVERY_THRESHOLD)}
+        {t("cart.freeOverNote", { amount: formatEGP(FREE_DELIVERY_THRESHOLD) })}
       </p>
     </div>
   );

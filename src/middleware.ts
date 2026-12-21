@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { localePath } from "@/lib/i18n";
 
 /**
  * Session refresh + storefront route protection.
@@ -32,18 +33,23 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  const isArabic = pathname === "/ar" || pathname.startsWith("/ar/");
+  const locale = isArabic ? "ar" : "en";
+  const plainPath = isArabic ? pathname.slice(3) || "/" : pathname;
+  const isProtected = plainPath === "/account" || plainPath.startsWith("/account/");
+  const isAuthPage = plainPath === "/login" || plainPath === "/signup";
 
-  if (pathname.startsWith("/account") && !user) {
+  if (isProtected && !user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = localePath(locale, "/login");
     url.search = "";
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
 
-  if (user && (pathname === "/login" || pathname === "/signup")) {
+  if (user && isAuthPage) {
     const url = request.nextUrl.clone();
-    url.pathname = "/account";
+    url.pathname = localePath(locale, "/account");
     url.search = "";
     return NextResponse.redirect(url);
   }

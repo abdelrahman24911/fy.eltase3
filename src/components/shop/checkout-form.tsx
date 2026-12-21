@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, CreditCard, LockKeyhole, Truck } from "lucide-react";
 import { useShop } from "@/components/shop/shop-provider";
+import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { checkoutSchema, deliveryFeeFor } from "@/lib/checkout";
 import { GOVERNORATES, FREE_DELIVERY_THRESHOLD } from "@/lib/constants";
+import type { TranslationKey } from "@/lib/i18n";
 import { formatEGP } from "@/lib/utils";
 import { placeOrder } from "@/app/(store)/checkout/actions";
 
@@ -26,8 +28,20 @@ const EMPTY = {
 
 const LAST_ORDER_KEY = "fltase3.lastOrder.v1";
 
+const FIELD_ERROR_KEYS: Record<string, TranslationKey> = {
+  items: "checkout.errorCart",
+  full_name: "checkout.errorName",
+  phone: "checkout.errorPhone",
+  email: "checkout.errorEmail",
+  governorate: "checkout.errorGovernorate",
+  area: "checkout.errorArea",
+  delivery_address: "checkout.errorAddress",
+  payment_method: "checkout.errorPayment",
+};
+
 export function CheckoutForm() {
   const { hydrated, lines, subtotal, clearCart } = useShop();
+  const { t, href, locale } = useLocale();
   const router = useRouter();
   const [values, setValues] = React.useState(EMPTY);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
@@ -35,13 +49,23 @@ export function CheckoutForm() {
   const [pending, startTransition] = React.useTransition();
 
   const governorate = GOVERNORATES.find((row) => row.slug === values.governorate);
+  const hasGovernorate = Boolean(governorate);
   const freeShipping = subtotal >= FREE_DELIVERY_THRESHOLD;
-  const delivery = freeShipping ? 0 : deliveryFeeFor(values.governorate, subtotal);
-  const total = subtotal + delivery;
+  const delivery = hasGovernorate
+    ? freeShipping
+      ? 0
+      : deliveryFeeFor(values.governorate, subtotal)
+    : null;
+  const total = delivery === null ? null : subtotal + delivery;
 
   const setField = (name: keyof typeof EMPTY) => (next: string) => {
     setValues((prev) => ({ ...prev, [name]: next }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  const setGovernorate = (next: string) => {
+    setValues((prev) => ({ ...prev, governorate: next, area: "" }));
+    setErrors((prev) => ({ ...prev, governorate: "", area: "" }));
   };
 
   function submit(e: React.FormEvent) {
@@ -67,39 +91,49 @@ export function CheckoutForm() {
     if (!parsed.success) {
       const next: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
-        if (issue.path[0] && !next[String(issue.path[0])]) next[String(issue.path[0])] = issue.message;
+        const field = String(issue.path[0] ?? "");
+        if (field === "items") {
+          setServerError(t(FIELD_ERROR_KEYS.items));
+        } else if (field && !next[field]) {
+          next[field] = t(FIELD_ERROR_KEYS[field] ?? "checkout.errorGeneric");
+        }
       }
       setErrors(next);
       return;
     }
 
     startTransition(async () => {
-      const result = await placeOrder({
-        items: parsed.data.items,
-        full_name: parsed.data.full_name,
-        phone: parsed.data.phone,
-        email: parsed.data.email || undefined,
-        governorate: parsed.data.governorate,
-        area: parsed.data.area || undefined,
-        delivery_address: parsed.data.delivery_address,
-        delivery_notes: parsed.data.delivery_notes || undefined,
-        gift_message: parsed.data.gift_message || undefined,
-        payment_method: parsed.data.payment_method,
-      });
+      try {
+        const result = await placeOrder({
+          items: parsed.data.items,
+          full_name: parsed.data.full_name,
+          phone: parsed.data.phone,
+          email: parsed.data.email || undefined,
+          governorate: parsed.data.governorate,
+          area: parsed.data.area || undefined,
+          delivery_address: parsed.data.delivery_address,
+          delivery_notes: parsed.data.delivery_notes || undefined,
+          gift_message: parsed.data.gift_message || undefined,
+          payment_method: parsed.data.payment_method,
+          locale,
+        });
 
-      if (result.ok) {
-        try {
-          localStorage.setItem(
-            LAST_ORDER_KEY,
-            JSON.stringify({ ...result.order, phone: parsed.data.phone }),
-          );
-        } catch {
-          /* private mode — confirmation will fall back to tracking */
+        if (result.ok) {
+          try {
+            localStorage.setItem(
+              LAST_ORDER_KEY,
+              JSON.stringify({ ...result.order, phone: parsed.data.phone }),
+            );
+          } catch {
+            /* private mode — confirmation will fall back to tracking */
+          }
+          clearCart();
+          router.push(href("/order/confirmation"));
+        } else {
+          setServerError(result.error);
         }
-        clearCart();
-        router.push("/order/confirmation");
-      } else {
-        setServerError(result.error);
+      } catch {
+        setServerError(t("checkout.errorGeneric"));
       }
     });
   }
@@ -107,17 +141,19 @@ export function CheckoutForm() {
   if (hydrated && lines.length === 0) {
     return (
       <div className="rounded-card border border-border bg-surface p-10 text-center">
-        <p className="text-sm text-muted-foreground">Your cart is empty.</p>
+        <p className="text-sm text-muted-foreground">{t("checkout.empty")}</p>
         <Link
-          href="/shop"
+          href={href("/shop")}
           className="mt-4 inline-flex items-center gap-2 rounded-pill bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-primary/90"
         >
-          Browse gifts
-          <ArrowRight className="size-4" aria-hidden />
+          {t("checkout.browseGifts")}
+          <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
         </Link>
       </div>
     );
   }
+
+  const areas = governorate ? (locale === "ar" ? governorate.areasAr : governorate.areas) : [];
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
@@ -125,21 +161,21 @@ export function CheckoutForm() {
         <section className="rounded-card border border-border bg-surface p-6 shadow-hairline">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-foreground">
             <span className="grid size-7 place-items-center rounded-full bg-primary text-xs font-extrabold text-white">1</span>
-            Recipient details
+            {t("checkout.recipientDetails")}
           </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Field label="Full name" htmlFor="full_name" required error={errors.full_name} className="sm:col-span-2">
+            <Field label={t("checkout.fullName")} htmlFor="full_name" required error={errors.full_name} className="sm:col-span-2">
               <Input
                 id="full_name"
                 autoComplete="name"
                 value={values.full_name}
                 onChange={(e) => setField("full_name")(e.target.value)}
                 invalid={Boolean(errors.full_name)}
-                placeholder="Who is this gift for?"
+                placeholder={t("checkout.fullNamePlaceholder")}
                 disabled={pending}
               />
             </Field>
-            <Field label="Phone (WhatsApp)" htmlFor="phone" required error={errors.phone} hint="The delivery team will call this number.">
+            <Field label={t("checkout.phone")} htmlFor="phone" required error={errors.phone} hint={t("checkout.phoneHint")}>
               <Input
                 id="phone"
                 type="tel"
@@ -148,11 +184,11 @@ export function CheckoutForm() {
                 value={values.phone}
                 onChange={(e) => setField("phone")(e.target.value)}
                 invalid={Boolean(errors.phone)}
-                placeholder="01xxxxxxxxx"
+                placeholder={t("checkout.phonePlaceholder")}
                 disabled={pending}
               />
             </Field>
-            <Field label="Email" htmlFor="email" error={errors.email} hint="Optional — for your order confirmation.">
+            <Field label={t("checkout.email")} htmlFor="email" error={errors.email} hint={t("checkout.emailHint")}>
               <Input
                 id="email"
                 type="email"
@@ -160,7 +196,7 @@ export function CheckoutForm() {
                 value={values.email}
                 onChange={(e) => setField("email")(e.target.value)}
                 invalid={Boolean(errors.email)}
-                placeholder="you@example.com"
+                placeholder={t("checkout.emailPlaceholder")}
                 disabled={pending}
               />
             </Field>
@@ -170,43 +206,45 @@ export function CheckoutForm() {
         <section className="rounded-card border border-border bg-surface p-6 shadow-hairline">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-foreground">
             <span className="grid size-7 place-items-center rounded-full bg-primary text-xs font-extrabold text-white">2</span>
-            Delivery address
+            {t("checkout.addressTitle")}
           </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Field label="Governorate" htmlFor="governorate" required error={errors.governorate}>
+            <Field label={t("checkout.governorate")} htmlFor="governorate" required error={errors.governorate}>
               <Select
                 id="governorate"
                 value={values.governorate}
-                onChange={(e) => setField("governorate")(e.target.value)}
+                onChange={(e) => setGovernorate(e.target.value)}
                 invalid={Boolean(errors.governorate)}
                 disabled={pending}
               >
-                <option value="">Choose governorate</option>
+                <option value="">{t("checkout.chooseGovernorate")}</option>
                 {GOVERNORATES.map((row) => (
                   <option key={row.slug} value={row.slug}>
-                    {row.name} — {formatEGP(row.fee)}
+                    {locale === "ar" ? row.nameAr : row.name} — {formatEGP(row.fee)}
                   </option>
                 ))}
               </Select>
             </Field>
-            <Field label="Area / City" htmlFor="area" error={errors.area} hint="Optional — pick from the list.">
-              <Input
+            <Field label={t("checkout.area")} htmlFor="area" error={errors.area} hint={t("checkout.areaHint")}>
+              <Select
                 id="area"
-                list="fl-area-options"
                 value={values.area}
                 onChange={(e) => setField("area")(e.target.value)}
                 invalid={Boolean(errors.area)}
-                placeholder="e.g. Nasr City"
-                disabled={pending}
-              />
-              <datalist id="fl-area-options">
-                {(governorate?.areas ?? []).map((area) => (
-                  <option key={area} value={area} />
+                disabled={pending || !governorate}
+              >
+                <option value="">
+                  {governorate ? t("checkout.chooseArea") : t("checkout.chooseGovFirst")}
+                </option>
+                {areas.map((area) => (
+                  <option key={area} value={area}>
+                    {area}
+                  </option>
                 ))}
-              </datalist>
+              </Select>
             </Field>
             <Field
-              label="Street address"
+              label={t("checkout.street")}
               htmlFor="delivery_address"
               required
               error={errors.delivery_address}
@@ -218,26 +256,26 @@ export function CheckoutForm() {
                 value={values.delivery_address}
                 onChange={(e) => setField("delivery_address")(e.target.value)}
                 invalid={Boolean(errors.delivery_address)}
-                placeholder="Building, street, floor, apartment…"
+                placeholder={t("checkout.streetPlaceholder")}
                 disabled={pending}
               />
             </Field>
-            <Field label="Delivery notes" htmlFor="delivery_notes" className="sm:col-span-2" hint="Call first, leave at the gate, preferred time…">
+            <Field label={t("checkout.deliveryNotes")} htmlFor="delivery_notes" className="sm:col-span-2" hint={t("checkout.deliveryNotesHint")}>
               <Textarea
                 id="delivery_notes"
                 value={values.delivery_notes}
                 onChange={(e) => setField("delivery_notes")(e.target.value)}
-                placeholder="Anything the driver should know"
+                placeholder={t("checkout.deliveryNotesPlaceholder")}
                 disabled={pending}
               />
             </Field>
             {lines.some((line) => line.isCustomizable) ? (
-              <Field label="Gift message (hand-written card)" htmlFor="gift_message" className="sm:col-span-2">
+              <Field label={t("checkout.giftMessage")} htmlFor="gift_message" className="sm:col-span-2">
                 <Textarea
                   id="gift_message"
                   value={values.gift_message}
                   onChange={(e) => setField("gift_message")(e.target.value)}
-                  placeholder="A short note we'll write on a card for your loved one"
+                  placeholder={t("checkout.giftMessagePlaceholder")}
                   disabled={pending}
                   maxLength={500}
                 />
@@ -249,7 +287,7 @@ export function CheckoutForm() {
         <section className="rounded-card border border-border bg-surface p-6 shadow-hairline">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-foreground">
             <span className="grid size-7 place-items-center rounded-full bg-primary text-xs font-extrabold text-white">3</span>
-            Payment
+            {t("checkout.payment")}
           </h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <RadioCard
@@ -258,8 +296,8 @@ export function CheckoutForm() {
               checked={values.payment_method === "cash_on_delivery"}
               onChange={setField("payment_method")}
               icon={<Truck className="size-5" aria-hidden />}
-              title="Cash on delivery"
-              subtitle="Pay the delivery team when your gift arrives."
+              title={t("checkout.cod")}
+              subtitle={t("checkout.codSub")}
             />
             <RadioCard
               name="payment_method"
@@ -267,19 +305,19 @@ export function CheckoutForm() {
               checked={values.payment_method === "card"}
               onChange={setField("payment_method")}
               icon={<CreditCard className="size-5" aria-hidden />}
-              title="Pay by card"
-              subtitle="We'll send you a secure payment link right after."
+              title={t("checkout.card")}
+              subtitle={t("checkout.cardSub")}
             />
           </div>
           <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <LockKeyhole className="size-3.5" aria-hidden />
-            Your payment details stay safe. No card data touches our servers.
+            {t("checkout.secure")}
           </p>
         </section>
       </div>
 
       <aside className="rounded-card border border-border bg-surface p-6 shadow-hairline lg:sticky lg:top-6">
-        <h2 className="text-base font-extrabold text-foreground">Order summary</h2>
+        <h2 className="text-base font-extrabold text-foreground">{t("checkout.summary")}</h2>
         <ul className="mt-4 space-y-3">
           {lines.map((line) => (
             <li key={line.key} className="flex items-center justify-between gap-3 text-sm">
@@ -294,33 +332,37 @@ export function CheckoutForm() {
         </ul>
         <dl className="mt-4 space-y-2.5 border-t border-border pt-4 text-sm">
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Subtotal</dt>
+            <dt className="text-muted-foreground">{t("checkout.subtotal")}</dt>
             <dd className="font-semibold tabular-nums">{formatEGP(subtotal)}</dd>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">Delivery</dt>
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted-foreground">{t("checkout.delivery")}</dt>
             <dd className="font-semibold tabular-nums">
-              {freeShipping ? (
-                <span className="text-success">FREE</span>
-              ) : values.governorate ? (
-                formatEGP(delivery)
+              {delivery === null ? (
+                <span className="text-xs font-medium text-muted-foreground">{t("checkout.selectGovernorate")}</span>
+              ) : freeShipping ? (
+                <span className="text-success">{t("common.free")}</span>
               ) : (
-                <span className="text-muted-foreground">select governorate</span>
+                formatEGP(delivery)
               )}
             </dd>
           </div>
           <div className="flex justify-between border-t border-border pt-3">
-            <dt className="font-bold text-foreground">Total</dt>
+            <dt className="font-bold text-foreground">{t("checkout.total")}</dt>
             <dd className="text-lg font-extrabold tabular-nums text-foreground">
-              {formatEGP(total)}
+              {total === null ? "—" : formatEGP(total)}
             </dd>
           </div>
         </dl>
-        {!freeShipping && (
+        {!hasGovernorate ? (
+          <p className="mt-3 text-xs text-muted-foreground">{t("checkout.selectGovHint")}</p>
+        ) : !freeShipping ? (
           <p className="mt-3 text-xs text-muted-foreground">
-            Spend {formatEGP(Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal))} more to unlock free delivery.
+            {t("checkout.freeUnlock", {
+              amount: formatEGP(Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal)),
+            })}
           </p>
-        )}
+        ) : null}
 
         {serverError ? (
           <p role="alert" className="mt-4 rounded-md bg-destructive/10 px-3 py-2.5 text-xs font-medium text-destructive">
@@ -329,15 +371,15 @@ export function CheckoutForm() {
         ) : null}
 
         <Button type="submit" size="lg" className="mt-5 w-full" disabled={pending}>
-          {pending ? "Placing your order…" : "Place order"}
-          {!pending && <ArrowRight className="size-4" aria-hidden />}
+          {pending ? t("checkout.placing") : t("checkout.placeOrder")}
+          {!pending && <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />}
         </Button>
         <Link
-          href="/cart"
+          href={href("/cart")}
           className="mt-3 flex items-center justify-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="size-3.5" aria-hidden />
-          Back to cart
+          <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
+          {t("checkout.backToCart")}
         </Link>
       </aside>
     </form>

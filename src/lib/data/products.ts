@@ -58,7 +58,6 @@ export type ProductSort =
   | "newest"
   | "price-asc"
   | "price-desc"
-  | "rating"
   | "best-selling";
 
 export interface ProductFilters {
@@ -146,21 +145,19 @@ async function resolveIds(filters: ProductFilters): Promise<ResolvedFilters> {
     customizable: filters.customizable,
   };
 
-  if (filters.category) resolved.categoryIds = await idsForCategory(filters.category);
-
   const tagFilters: [string, string][] = [];
   if (filters.recipient) tagFilters.push(["recipient", filters.recipient]);
   if (filters.occasion) tagFilters.push(["occasion", filters.occasion]);
   if (filters.vibe) tagFilters.push(["vibe", filters.vibe]);
 
-  if (tagFilters.length > 0) {
-    let ids: string[] | null = null;
-    for (const [kind, slug] of tagFilters) {
-      const next = await idsForTag(kind, slug);
-      ids = ids === null ? next : intersect(ids, next);
-      if (ids.length === 0) break;
-    }
-    resolved.tagIds = ids ?? [];
+  const [categoryIds, tagIdSets] = await Promise.all([
+    filters.category ? idsForCategory(filters.category) : Promise.resolve(undefined),
+    Promise.all(tagFilters.map(([kind, slug]) => idsForTag(kind, slug))),
+  ]);
+
+  if (categoryIds) resolved.categoryIds = categoryIds;
+  if (tagIdSets.length > 0) {
+    resolved.tagIds = tagIdSets.reduce((ids, next) => intersect(ids, next));
   }
 
   return resolved;
@@ -172,8 +169,12 @@ function applyFilters(query: ProductsQuery, filters: ResolvedFilters): ProductsQ
   if (!filters.includeInactive) q = q.eq("is_active", true);
 
   if (filters.search) {
-    const term = filters.search.trim().replace(/[%_,()\\]/g, " ").trim();
-    if (term) q = q.or(`name.ilike.%${term}%,short_description.ilike.%${term}%`);
+    const term = filters.search.trim().replace(/[%_,()\\"]/g, " ").replace(/\s+/g, " ").trim();
+    if (term) {
+      q = q.or(
+        `name.ilike.%${term}%,short_description.ilike.%${term}%,description.ilike.%${term}%`,
+      );
+    }
   }
 
   if (filters.categoryIds) q = q.in("id", filters.categoryIds);
@@ -202,19 +203,15 @@ function applySort(query: ProductsQuery, sort: ProductSort | undefined): Product
       return query.order("price", { ascending: false }) as ProductsQuery;
     case "newest":
       return query.order("created_at", { ascending: false }) as ProductsQuery;
-    case "rating":
-      return query
-        .order("rating", { ascending: false })
-        .order("reviews_count", { ascending: false }) as ProductsQuery;
     case "best-selling":
       return query
         .order("is_best_seller", { ascending: false })
-        .order("rating", { ascending: false }) as ProductsQuery;
+        .order("created_at", { ascending: false }) as ProductsQuery;
     default:
       return query
         .order("is_featured", { ascending: false })
         .order("is_best_seller", { ascending: false })
-        .order("rating", { ascending: false }) as ProductsQuery;
+        .order("created_at", { ascending: false }) as ProductsQuery;
   }
 }
 
@@ -306,7 +303,7 @@ async function featuredQuery(limit: number, flag: "is_featured" | "is_best_selle
     .select(PRODUCT_CARD_SELECT)
     .eq("is_active", true)
     .eq(flag, true)
-    .order("rating", { ascending: false })
+    .order("created_at", { ascending: false })
     .limit(limit);
 
   if (error) throw new Error(error.message);
@@ -342,7 +339,8 @@ export async function getBudgetProducts(): Promise<Record<string, ProductSummary
     .from("products")
     .select(PRODUCT_CARD_SELECT)
     .eq("is_active", true)
-    .order("rating", { ascending: false })
+    .order("price", { ascending: true })
+    .order("created_at", { ascending: false })
     .limit(60);
 
   if (error) throw new Error(error.message);
@@ -386,12 +384,15 @@ export async function getProductStock(
 export async function getCheckoutLines(
   productIds: string[],
 ): Promise<
-  Record<string, { name: string; price: number; stock_quantity: number; is_active: boolean }>
+  Record<
+    string,
+    { slug: string; name: string; price: number; stock_quantity: number; is_active: boolean }
+  >
 > {
   if (productIds.length === 0) return {};
   const { data, error } = await supabase()
     .from("products")
-    .select("id, name, price, stock_quantity, is_active")
+    .select("id, slug, name, price, stock_quantity, is_active")
     .in("id", productIds);
 
   if (error) throw new Error(error.message);
@@ -399,6 +400,7 @@ export async function getCheckoutLines(
     (data ?? []).map((row) => [
       row.id,
       {
+        slug: row.slug,
         name: row.name,
         price: row.price,
         stock_quantity: row.stock_quantity,

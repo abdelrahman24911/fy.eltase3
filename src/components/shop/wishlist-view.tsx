@@ -4,10 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { HeartOff, ShoppingBag } from "lucide-react";
 import { useShop } from "@/components/shop/shop-provider";
+import { useLocale } from "@/components/locale-provider";
 import { ProductCard } from "@/components/commerce/product-card";
 import type { ProductSummary } from "@/lib/types";
 
 export function WishlistView() {
+  const { t, href, locale } = useLocale();
   const { hydrated, wishlist, toggleWishlist } = useShop();
   const [products, setProducts] = React.useState<ProductSummary[] | null>(null);
 
@@ -19,7 +21,10 @@ export function WishlistView() {
       return () => clearTimeout(timer);
     }
     let alive = true;
-    fetch(`/api/products/ids?${wishlist.map((id) => `id=${encodeURIComponent(id)}`).join("&")}`)
+    const params = new URLSearchParams();
+    for (const id of wishlist) params.append("id", id);
+    params.set("locale", locale);
+    fetch(`/api/products/ids?${params.toString()}`)
       .then((res) => res.json())
       .then((data: { items: ProductSummary[] }) => {
         if (alive) setProducts(data.items);
@@ -32,7 +37,7 @@ export function WishlistView() {
     };
     // wishlistKey covers the ids — the array identity changes every snapshot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wishlistKey]);
+  }, [wishlistKey, locale]);
 
   if (!hydrated) {
     return <div className="h-40 animate-pulse rounded-card bg-surface-muted" aria-hidden />;
@@ -54,16 +59,14 @@ export function WishlistView() {
         <div className="mx-auto grid size-16 place-items-center rounded-full bg-surface-muted">
           <HeartOff className="size-7 text-muted-foreground" aria-hidden />
         </div>
-        <h2 className="mt-5 text-xl font-extrabold text-foreground">No saved gifts yet</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Tap the heart on any product to keep it here for later.
-        </p>
+        <h2 className="mt-5 text-xl font-extrabold text-foreground">{t("wishlist.emptyTitle")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("wishlist.emptyDescription")}</p>
         <Link
-          href="/shop"
+          href={href("/shop")}
           className="mt-6 inline-flex items-center gap-2 rounded-pill bg-primary px-7 py-3 text-sm font-bold text-white transition-colors hover:bg-primary/90"
         >
           <ShoppingBag className="size-4" aria-hidden />
-          Explore gifts
+          {t("wishlist.explore")}
         </Link>
       </div>
     );
@@ -78,10 +81,10 @@ export function WishlistView() {
             <button
               type="button"
               onClick={() => toggleWishlist(product.id)}
-              className="absolute right-3 top-3 z-10 rounded-pill bg-surface/80 px-2.5 py-1 text-[11px] font-bold text-primary backdrop-blur transition-colors hover:bg-surface"
-              aria-label={`Remove ${product.name} from wishlist`}
+              className="absolute end-3 top-3 z-10 rounded-pill bg-surface/80 px-2.5 py-1 text-[11px] font-bold text-primary backdrop-blur transition-colors hover:bg-surface"
+              aria-label={t("wishlist.remove", { name: product.name })}
             >
-              Remove
+              {t("wishlist.removeShort")}
             </button>
           </li>
         ))}

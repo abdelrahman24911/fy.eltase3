@@ -1,27 +1,38 @@
-export const instant = false;
 import type { Metadata } from "next";
+import { getI18n, type Locale } from "@/lib/i18n";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { LoginForm } from "@/components/account/login-form";
 
-export const metadata: Metadata = {
-  title: "Sign In",
-  description: "Sign in to FL Tase3 to view your orders, saved gifts and address book.",
-};
+export const instant = false;
+
+export function loginMetadata(locale: Locale): Metadata {
+  const t = getI18n(locale).t;
+  return {
+    title: t("auth.loginMetaTitle"),
+    description: t("auth.loginMetaDescription"),
+    alternates: { canonical: locale === "ar" ? "/ar/login" : "/login" },
+  };
+}
+
+export const metadata: Metadata = loginMetadata("en");
 
 export default function LoginPage() {
+  return <LoginContent locale="en" />;
+}
+
+export function LoginContent({ locale }: { locale: Locale }) {
+  const { t } = getI18n(locale);
   return (
     <Section className="min-h-[65vh]">
       <SectionHeading
-        eyebrow="Welcome back"
-        title="Sign in to your account"
-        description="View your order history, saved gifts, and check out faster."
+        eyebrow={t("auth.loginEyebrow")}
+        title={t("auth.loginTitle")}
+        description={t("auth.loginDescription")}
         align="center"
       />
       <div className="mx-auto mt-10 max-w-md">
         <LoginForm />
-        <p className="mt-4 text-center text-xs text-muted-foreground">
-          Guests can still order — an account is optional.
-        </p>
+        <p className="mt-4 text-center text-xs text-muted-foreground">{t("auth.guestNote")}</p>
       </div>
     </Section>
   );
