@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { sendNewsletterNotification } from "@/lib/notifications/newsletter";
 
-export const runtime = "nodejs";
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;

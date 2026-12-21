@@ -25,7 +25,14 @@ export type PlaceOrderInput = {
 export type PlaceOrderResult =
   | {
       ok: true;
-      order: { id: string; order_number: string; subtotal: number; delivery_fee: number; total: number };
+      order: {
+        id: string;
+        order_number: string;
+        subtotal: number;
+        delivery_fee: number;
+        total: number;
+        payment_method: "cash_on_delivery" | "card";
+      };
     }
   | { ok: false; error: string };
 
@@ -113,7 +120,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     // missed.
     after(() => dispatchNotifications());
 
-    return { ok: true, order };
+    return { ok: true, order: { ...order, payment_method } };
   } catch (error) {
     return {
       ok: false,

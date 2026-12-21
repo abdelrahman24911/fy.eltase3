@@ -338,6 +338,23 @@ const OPTION_VALUE_AR: Record<string, string> = {
   Midnight: "كحلي",
 };
 
+function translateMapValue(map: Record<string, string>, value: string, locale: Locale): string {
+  if (locale === "ar") return map[value] ?? value;
+  const entry = Object.entries(map).find(([, localized]) => localized === value);
+  return entry ? entry[0] : value;
+}
+
+export function localizePersonalizationEntry(
+  locale: Locale,
+  key: string,
+  value: string,
+): [string, string] {
+  return [
+    translateMapValue(OPTION_AR, key, locale),
+    translateMapValue(OPTION_VALUE_AR, value, locale),
+  ];
+}
+
 interface LocalizableOption {
   name: string;
   values?: { value: string }[];

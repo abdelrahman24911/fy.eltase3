@@ -15,6 +15,7 @@ interface LastOrder {
   delivery_fee: number;
   total: number;
   phone: string;
+  payment_method?: "cash_on_delivery" | "card";
 }
 
 let cachedRaw: string | null | undefined;
@@ -114,9 +115,11 @@ export function ConfirmationView() {
         </dl>
 
         <p className="mt-6 rounded-md bg-surface-muted px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-          {order.delivery_fee > 0
-            ? t("confirmation.payOnDelivery", { amount: formatEGP(order.total) })
-            : t("confirmation.nothingToPay")}
+          {order.total <= 0
+            ? t("confirmation.nothingToPay")
+            : order.payment_method === "card"
+              ? t("confirmation.payByCard", { amount: formatEGP(order.total) })
+              : t("confirmation.payOnDelivery", { amount: formatEGP(order.total) })}
         </p>
 
         <Link

@@ -91,7 +91,7 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
                 />
                 <div className="mt-3 px-1 pb-1">
                   <p className="eyebrow text-primary">{t("hero.bestSeller")}</p>
-                  <h3 className="mt-1.5 line-clamp-2 text-sm font-bold leading-snug group-hover:text-primary">
+                  <h3 className="mt-1.5 text-sm font-bold leading-snug group-hover:text-primary">
                     {lead.name}
                   </h3>
                   <Price className="mt-2" value={lead.price} compareAt={lead.compare_at_price} size="sm" />
@@ -114,7 +114,7 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
                     className={index === 0 ? "aspect-square w-full rounded-xl" : "aspect-[3/4] w-full rounded-xl"}
                   />
                   <div className="mt-2.5 px-0.5">
-                    <p className="line-clamp-1 text-[13px] font-bold leading-snug group-hover:text-primary">
+                    <p className="text-[13px] font-bold leading-snug group-hover:text-primary">
                       {product.name}
                     </p>
                     <p className="mt-1 text-xs font-bold tabular-nums text-muted-foreground">

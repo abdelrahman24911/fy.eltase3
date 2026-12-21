@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { Gift } from "lucide-react";
-import { cn, truncate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { BUCKETS, placeholderHue, storageUrl, type BucketName } from "@/lib/storage";
 
 interface ProductImageProps {
@@ -88,8 +88,8 @@ function ImagePlaceholder({ label, className }: { label: string; className?: str
         <span className="text-lg font-extrabold tracking-tight text-foreground/80" aria-hidden>
           {initial}
         </span>
-        <span className="max-w-[14ch] text-[11px] font-semibold leading-tight text-muted-foreground">
-          {truncate(label, 34)}
+        <span className="max-w-[18ch] break-words text-[11px] font-semibold leading-tight text-muted-foreground">
+          {label}
         </span>
       </div>
     </div>
