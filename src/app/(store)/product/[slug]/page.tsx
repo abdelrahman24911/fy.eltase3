@@ -23,9 +23,8 @@ interface ProductPageProps {
 }
 
 export async function productMetadata(slug: string, locale: Locale): Promise<Metadata> {
-  const { t } = getI18n(locale);
   const raw = await getProductBySlug(slug);
-  if (!raw) return { title: t("product.metaNotFound") };
+  if (!raw) notFound();
 
   const product = localizeProduct(locale, raw);
   const description =

@@ -64,7 +64,7 @@ export async function generateMetadata({
     if (first === "order" && second === "confirmation") return confirmationMetadata("ar");
   }
 
-  return { title: "الصفحة غير موجودة" };
+  notFound();
 }
 
 export default async function ArabicCatchallPage({
