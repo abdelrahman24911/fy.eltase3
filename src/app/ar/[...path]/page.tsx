@@ -18,6 +18,8 @@ import { WishlistContent, wishlistMetadata } from "@/app/(store)/wishlist/page";
 import { LegalPage } from "@/components/legal-page";
 import { isLegalSlug, legalMetadata } from "@/lib/legal-content";
 
+export const instant = false;
+
 interface ArabicCatchallProps {
   params: Promise<{ path: string[] }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;

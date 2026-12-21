@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SiteHeader } from "@/components/layout/header";
 import { StoreFooter } from "@/components/layout/footer";
 import { ShopProvider } from "@/components/shop/shop-provider";
@@ -23,7 +24,16 @@ export async function StoreShell({
           dir={locale === "ar" ? "rtl" : "ltr"}
           className="flex min-h-full flex-col"
         >
-          <SiteHeader categories={categories.map(({ name, slug }) => ({ name, slug }))} />
+          <Suspense
+            fallback={
+              <div aria-hidden className="sticky top-0 z-40">
+                <div className="h-9 bg-foreground" />
+                <div className="h-16 border-b border-border bg-background md:h-20" />
+              </div>
+            }
+          >
+            <SiteHeader categories={categories.map(({ name, slug }) => ({ name, slug }))} />
+          </Suspense>
           <main id="main" className="flex-1">
             {children}
           </main>
