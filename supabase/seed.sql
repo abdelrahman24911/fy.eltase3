@@ -658,5 +658,38 @@ on conflict do nothing;
 select public.set_role('99999999-9999-9999-9999-000000000001', 'admin');
 select public.set_role('99999999-9999-9999-9999-000000000002', 'staff');
 
+-- ---------------------------------------------------------------------------
+-- catalogue cut: keep only the 16 products that have real local photography
+-- (mirrors migration 20261001000017_catalogue_cut.sql so a fresh reset ends
+-- with the same 16-product catalogue as the hosted project)
+-- ---------------------------------------------------------------------------
+delete from public.products
+where slug in (
+  'memory-box',
+  'self-care-sunday',
+  'just-because-mini',
+  'anniversary-keepsake',
+  'coffee-lovers-set',
+  'desk-goals-bundle',
+  'sweet-tooth-basket',
+  'perfume-pamper-box',
+  'exam-stress-kit',
+  'movie-night-kit',
+  'stitch-teddy',
+  'winter-warmth-box',
+  'winter-cozy-scarf-mug-set',
+  'winter-hot-chocolate-night-kit',
+  'winter-thermal-flask',
+  'disney-mickey-night-light',
+  'disney-stitch-plush-backpack',
+  'zootopia-kids-water-bottle',
+  'frozen-story-box',
+  'frozen-snow-queen-plush',
+  'frozen-kids-thermal-flask',
+  'thermal-mug-midnight',
+  'thermal-mug-rose-gold',
+  'thermal-mug-ramadan-crescent',
+  'thermal-mug-custom-name'
+);
 
 commit;

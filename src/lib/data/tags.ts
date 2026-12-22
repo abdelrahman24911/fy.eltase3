@@ -49,7 +49,7 @@ export async function getFacetsByKind(): Promise<Record<TagKind, FacetTag[]>> {
 
   for (const row of data ?? []) {
     const tag = toFacetTag(row);
-    if (tag) out[tag.kind].push(tag);
+    if (tag && tag.product_count > 0) out[tag.kind].push(tag);
   }
 
   return out;

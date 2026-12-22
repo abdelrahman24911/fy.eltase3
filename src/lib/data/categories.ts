@@ -44,7 +44,10 @@ export async function listCategories(): Promise<CategoryWithCount[]> {
 
   return (data ?? [])
     .map(toCategoryWithCount)
-    .filter((category): category is CategoryWithCount => Boolean(category));
+    .filter(
+      (category): category is CategoryWithCount =>
+        category !== null && category.product_count > 0,
+    );
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {

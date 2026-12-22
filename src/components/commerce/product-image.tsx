@@ -3,8 +3,9 @@
 import * as React from "react";
 import Image from "next/image";
 import { Gift } from "lucide-react";
-import { cn, truncate } from "@/lib/utils";
-import { BUCKETS, placeholderHue, storageUrl, type BucketName } from "@/lib/storage";
+import { cn } from "@/lib/utils";
+import { BUCKETS, storageUrl, type BucketName } from "@/lib/storage";
+import { useLocale } from "@/components/locale-provider";
 import { localProductImage } from "@/lib/local-product-images";
 
 interface ProductImageProps {
@@ -22,8 +23,8 @@ interface ProductImageProps {
 
 /**
  * Product imagery. Uploaded catalogue images win; products without one fall
- * back to a bundled shop photo, then to a deterministic on-brand placeholder
- * instead of a broken box.
+ * back to a bundled shop photo, then to a localized "photos coming soon"
+ * panel instead of a broken box or an empty initial.
  */
 export function ProductImage({
   path,
@@ -33,13 +34,12 @@ export function ProductImage({
   className,
   sizes = "(max-width: 768px) 50vw, 33vw",
   priority,
-  caption,
 }: ProductImageProps) {
   const [failed, setFailed] = React.useState(false);
   const src = failed ? null : (storageUrl(bucket, path) ?? localProductImage(slug));
 
   if (!src) {
-    return <ImagePlaceholder label={caption ?? alt} className={className} />;
+    return <ImagePlaceholder className={className} />;
   }
 
   return (
@@ -57,43 +57,37 @@ export function ProductImage({
   );
 }
 
-function ImagePlaceholder({ label, className }: { label: string; className?: string }) {
-  const hue = placeholderHue(label);
-  const initial = (label.trim()[0] ?? "G").toUpperCase();
+function ImagePlaceholder({ className }: { className?: string }) {
+  const { t } = useLocale();
 
   return (
     <div
       role="img"
-      aria-label={label}
+      aria-label={t("product.photoComingSoon")}
       className={cn(
-        "relative flex select-none items-center justify-center overflow-hidden",
+        "@container relative flex select-none items-center justify-center overflow-hidden text-center",
         "bg-[radial-gradient(120%_120%_at_20%_15%,var(--color-surface)_0%,var(--color-surface-muted)_55%,var(--color-muted)_100%)]",
         className,
       )}
-      style={{
-        backgroundImage: `radial-gradient(120% 120% at 20% 15%, hsl(${hue} 72% 96%) 0%, var(--color-surface-muted) 55%, var(--color-muted) 100%)`,
-      }}
     >
       <div
         aria-hidden
-        className="absolute -right-8 -top-10 size-36 rounded-full opacity-60 blur-2xl"
-        style={{ background: `hsl(${hue} 55% 82%)` }}
+        className="absolute -right-8 -top-10 size-36 rounded-full bg-primary/10 blur-2xl"
       />
       <div
         aria-hidden
-        className="absolute -bottom-12 -left-8 size-32 rounded-full opacity-50 blur-2xl"
-        style={{ background: `hsl(${(hue + 40) % 360} 70% 86%)` }}
+        className="absolute -bottom-12 -left-8 size-32 rounded-full bg-accent/10 blur-2xl"
       />
 
-      <div className="relative flex flex-col items-center gap-2 px-5 text-center">
-        <span className="flex size-12 items-center justify-center rounded-pill border border-border/80 bg-surface/80 text-primary shadow-hairline">
-          <Gift className="size-6" strokeWidth={1.6} aria-hidden />
+      <div className="relative flex flex-col items-center gap-2 px-4">
+        <span className="flex size-9 items-center justify-center rounded-pill border border-border/80 bg-surface/80 text-primary shadow-hairline @3xs:size-12">
+          <Gift className="size-4 @3xs:size-6" strokeWidth={1.6} aria-hidden />
         </span>
-        <span className="text-lg font-extrabold tracking-tight text-foreground/80" aria-hidden>
-          {initial}
+        <span className="hidden text-[11px] font-bold leading-tight text-foreground/80 @3xs:block @sm:text-base">
+          {t("product.photoComingSoon")}
         </span>
-        <span className="max-w-[14ch] text-[11px] font-semibold leading-tight text-muted-foreground">
-          {truncate(label, 34)}
+        <span className="hidden max-w-[28ch] text-xs leading-relaxed text-muted-foreground @sm:block">
+          {t("product.photoComingSoonBody")}
         </span>
       </div>
     </div>

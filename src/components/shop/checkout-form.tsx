@@ -11,6 +11,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { checkoutSchema, deliveryFeeFor } from "@/lib/checkout";
 import { GOVERNORATES, FREE_DELIVERY_THRESHOLD } from "@/lib/constants";
 import type { TranslationKey } from "@/lib/i18n";
+import { LAST_ORDER_KEY, type LastOrder } from "@/lib/last-order";
 import { formatEGP } from "@/lib/utils";
 import { placeOrder } from "@/app/(store)/checkout/actions";
 
@@ -25,8 +26,6 @@ const EMPTY = {
   gift_message: "",
   payment_method: "cash_on_delivery" as "cash_on_delivery" | "card",
 };
-
-const LAST_ORDER_KEY = "fltase3.lastOrder.v1";
 
 const FIELD_ERROR_KEYS: Record<string, TranslationKey> = {
   items: "checkout.errorCart",
@@ -102,6 +101,9 @@ export function CheckoutForm() {
       return;
     }
 
+    const whatsappWindow = window.open("about:blank", "_blank");
+    if (whatsappWindow) whatsappWindow.opener = null;
+
     startTransition(async () => {
       try {
         const result = await placeOrder({
@@ -120,19 +122,49 @@ export function CheckoutForm() {
 
         if (result.ok) {
           try {
-            localStorage.setItem(
-              LAST_ORDER_KEY,
-              JSON.stringify({ ...result.order, phone: parsed.data.phone }),
-            );
+            const record: LastOrder = {
+              ...result.order,
+              phone: parsed.data.phone,
+              full_name: parsed.data.full_name,
+              email: parsed.data.email || undefined,
+              governorate: parsed.data.governorate,
+              area: parsed.data.area || undefined,
+              delivery_address: parsed.data.delivery_address,
+              delivery_notes: parsed.data.delivery_notes || undefined,
+              gift_message: parsed.data.gift_message || undefined,
+              payment_method: parsed.data.payment_method,
+              items: lines.map((line) => ({
+                product_id: line.productId,
+                slug: line.slug,
+                name: line.name,
+                price: line.price,
+                quantity: line.quantity,
+                personalization: line.personalization,
+              })),
+              whatsapp_url: result.whatsapp_url,
+              created_at: new Date().toISOString(),
+            };
+            localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(record));
           } catch {
             /* private mode — confirmation will fall back to tracking */
           }
+
+          if (whatsappWindow && !whatsappWindow.closed) {
+            try {
+              whatsappWindow.location.href = result.whatsapp_url;
+            } catch {
+              /* popup blocked or closed — confirmation shows the WhatsApp button */
+            }
+          }
+
           clearCart();
           router.push(href("/order/confirmation"));
         } else {
+          if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
           setServerError(result.error);
         }
       } catch {
+        if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
         setServerError(t("checkout.errorGeneric"));
       }
     });

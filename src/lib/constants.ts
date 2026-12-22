@@ -18,6 +18,17 @@ export const BRAND = {
 } as const;
 
 /* -------------------------------------------------------------------------- */
+/* whatsapp order handoff                                                       */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * PLACEHOLDER — the destination for new-order WhatsApp handoffs.
+ * Replace with the shop's real WhatsApp number in international format,
+ * digits only (country code + number, no "+" or spaces).
+ */
+export const ORDER_WHATSAPP_NUMBER = "201000000000";
+
+/* -------------------------------------------------------------------------- */
 /* delivery                                                                    */
 /* -------------------------------------------------------------------------- */
 
@@ -175,5 +186,5 @@ export const BUDGET_TIERS: BudgetTier[] = [
 /* pagination                                                                  */
 /* -------------------------------------------------------------------------- */
 
-export const DEFAULT_PAGE_SIZE = 12;
+export const DEFAULT_PAGE_SIZE = 16;
 export const ADMIN_PAGE_SIZE = 20;

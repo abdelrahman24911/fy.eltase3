@@ -14,6 +14,7 @@ import { ProductCard, ProductGrid } from "@/components/commerce/product-card";
 import { BuyBox } from "@/components/commerce/buy-box";
 import { ProductGallery } from "@/components/commerce/product-gallery";
 import { Price } from "@/components/commerce/price";
+import { DemoNotice } from "@/components/ui/demo-notice";
 import { Section, SectionHeading } from "@/components/ui/section";
 
 export const instant = false;
@@ -23,9 +24,8 @@ interface ProductPageProps {
 }
 
 export async function productMetadata(slug: string, locale: Locale): Promise<Metadata> {
-  const { t } = getI18n(locale);
   const raw = await getProductBySlug(slug);
-  if (!raw) return { title: t("product.metaNotFound") };
+  if (!raw) notFound();
 
   const product = localizeProduct(locale, raw);
   const description =
@@ -131,6 +131,8 @@ export async function ProductContent({ slug, locale }: { slug: string; locale: L
               options: product.options,
             }}
           />
+
+          <DemoNotice locale={locale} className="mt-6" />
         </div>
       </div>
 

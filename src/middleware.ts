@@ -1,12 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { localePath } from "@/lib/i18n";
+import { localePath, normalizeIndexPath } from "@/lib/i18n";
 
 /**
  * Session refresh + storefront route protection.
  * Runs before every route and keeps the Supabase auth cookie fresh.
  */
 export async function updateSession(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const normalizedPath = normalizeIndexPath(pathname);
+  if (normalizedPath !== pathname) {
+    const url = request.nextUrl.clone();
+    url.pathname = normalizedPath;
+    return NextResponse.redirect(url, 308);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -32,7 +40,6 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
   const isArabic = pathname === "/ar" || pathname.startsWith("/ar/");
   const locale = isArabic ? "ar" : "en";
   const plainPath = isArabic ? pathname.slice(3) || "/" : pathname;

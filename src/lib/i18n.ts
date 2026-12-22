@@ -6,22 +6,54 @@ export function isLocale(value: string | null | undefined): value is Locale {
   return value === "en" || value === "ar";
 }
 
-export function localePath(locale: Locale, path: string): string {
-  if (locale === "en") return path;
-  if (!path || path === "/") return "/ar";
-  if (path.startsWith("#")) return path;
-  if (path === "/ar" || path.startsWith("/ar/") || path.startsWith("/ar?") || path.startsWith("/ar#")) {
-    return path;
+/**
+ * Some hosts and old bookmarks surface `/index` or `/ar/index` instead of the
+ * directory root. Collapse that index segment so every link and redirect lands
+ * on the canonical `/` or `/ar`.
+ */
+export function normalizeIndexPath(path: string): string {
+  const match = path.match(/^(\/ar)?\/index(?:\.html)?(?=$|[?#/])/);
+  if (!match) return path;
+  const prefix = match[1] ?? "";
+  const rest = path.slice(match[0].length).replace(/^\/+/, "");
+  if (!rest || rest.startsWith("?") || rest.startsWith("#")) {
+    return (prefix || "/") + rest;
   }
-  return `/ar${path.startsWith("/") ? path : `/${path}`}`;
+  return `${prefix}/${rest}`;
+}
+
+export function localePath(locale: Locale, path: string): string {
+  const normalized = normalizeIndexPath(path);
+  if (locale === "en") return normalized;
+  if (!normalized || normalized === "/") return "/ar";
+  if (normalized.startsWith("#")) return normalized;
+  if (normalized.startsWith("/?") || normalized.startsWith("/#")) {
+    return `/ar${normalized.slice(1)}`;
+  }
+  if (
+    normalized === "/ar" ||
+    normalized.startsWith("/ar/") ||
+    normalized.startsWith("/ar?") ||
+    normalized.startsWith("/ar#")
+  ) {
+    return normalized;
+  }
+  return `/ar${normalized.startsWith("/") ? normalized : `/${normalized}`}`;
 }
 
 export function alternateLocalePath(locale: Locale, path: string): string {
+  const normalized = normalizeIndexPath(path);
   if (locale === "ar") {
-    const stripped = path.replace(/^\/ar(?=\/|$|\?|#)/, "");
-    return stripped || "/";
+    const stripped = normalized.replace(/^\/ar(?=\/|$|\?|#)/, "");
+    if (!stripped) return "/";
+    return stripped.startsWith("?") || stripped.startsWith("#") ? `/${stripped}` : stripped;
   }
-  return path.startsWith("/") ? `/ar${path === "/" ? "" : path}` : `/ar/${path}`;
+  if (normalized.startsWith("/?") || normalized.startsWith("/#")) {
+    return `/ar${normalized.slice(1)}`;
+  }
+  return normalized.startsWith("/")
+    ? `/ar${normalized === "/" ? "" : normalized}`
+    : `/ar/${normalized}`;
 }
 
 const en = {
@@ -258,6 +290,9 @@ const en = {
   "product.viewImage": "View image {index} of {count}",
   "product.thumbnail": "{name} thumbnail {index}",
   "product.askAnything": "Ask us anything before you order",
+  "product.photoComingSoon": "Photos coming soon",
+  "product.photoComingSoonBody": "We're still photographing this gift.",
+  "demo.notice": "Demo store · prices and policies shown are placeholders.",
 
   "cart.metaTitle": "Your Cart",
   "cart.metaDescription":
@@ -441,6 +476,12 @@ const en = {
   "confirmation.payOnDelivery": "You'll pay {amount} when your order arrives — cash on delivery.",
   "confirmation.nothingToPay": "Nothing to pay now — this order is cash on delivery.",
   "confirmation.continue": "Continue shopping",
+  "confirmation.sendWhatsApp": "Send order on WhatsApp",
+  "confirmation.whatsAppHint":
+    "If WhatsApp didn't open automatically, tap the button to send your order details.",
+  "order.whatsappTitle": "New order {number} — في التاسع",
+  "order.whatsappItems": "Items",
+  "order.whatsappGiftMessage": "Gift message",
 
   "about.metaTitle": "Our story",
   "about.metaDescription":
@@ -804,6 +845,9 @@ const ar: Record<TranslationKey, string> = {
   "product.viewImage": "عرض الصورة {index} من {count}",
   "product.thumbnail": "صورة مصغرة {index} لـ {name}",
   "product.askAnything": "اسألنا عن أي شيء قبل الطلب",
+  "product.photoComingSoon": "الصور قريباً",
+  "product.photoComingSoonBody": "ما زلنا نجهّز صور هذه الهدية.",
+  "demo.notice": "متجر تجريبي · الأسعار والسياسات المعروضة هنا للعرض فقط.",
 
   "cart.metaTitle": "سلة التسوق",
   "cart.metaDescription":
@@ -982,6 +1026,12 @@ const ar: Record<TranslationKey, string> = {
   "confirmation.payOnDelivery": "ستدفع {amount} عند وصول طلبك — الدفع عند الاستلام.",
   "confirmation.nothingToPay": "لا يوجد مبلغ مستحق الآن — الدفع عند الاستلام.",
   "confirmation.continue": "مواصلة التسوق",
+  "confirmation.sendWhatsApp": "أرسل الطلب على واتساب",
+  "confirmation.whatsAppHint":
+    "إذا لم يفتح واتساب تلقائيًا، اضغط الزر لإرسال تفاصيل طلبك.",
+  "order.whatsappTitle": "طلب جديد {number} — في التاسع",
+  "order.whatsappItems": "المنتجات",
+  "order.whatsappGiftMessage": "رسالة الهدية",
 
   "about.metaTitle": "قصتنا",
   "about.metaDescription":

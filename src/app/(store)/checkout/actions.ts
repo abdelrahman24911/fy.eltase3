@@ -7,6 +7,7 @@ import { localizeProductName } from "@/lib/i18n-catalog";
 import { createOrder } from "@/lib/data/orders";
 import { getCheckoutLines } from "@/lib/data/products";
 import { dispatchNotifications } from "@/lib/notifications/dispatch";
+import { buildOrderWhatsAppUrl, type WhatsAppOrderItem } from "@/lib/order-whatsapp";
 
 export type PlaceOrderInput = {
   items: { product_id: string; quantity: number; personalization?: Record<string, string> }[];
@@ -26,6 +27,7 @@ export type PlaceOrderResult =
   | {
       ok: true;
       order: { id: string; order_number: string; subtotal: number; delivery_fee: number; total: number };
+      whatsapp_url: string;
     }
   | { ok: false; error: string };
 
@@ -89,6 +91,16 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     }
   }
 
+  const whatsappItems: WhatsAppOrderItem[] = items.map((item) => {
+    const product = snapshot[item.product_id];
+    return {
+      name: localizeProductName(locale, product.slug, product.name),
+      quantity: item.quantity,
+      unitPrice: product.price,
+      personalization: item.personalization,
+    };
+  });
+
   // Delivery fee and payment status are derived server-side inside the
   // `create_order` RPC (P0 §10.1 #2) — the app sends the payment method only.
   try {
@@ -113,7 +125,25 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     // missed.
     after(() => dispatchNotifications());
 
-    return { ok: true, order };
+    const whatsapp_url = buildOrderWhatsAppUrl({
+      orderNumber: order.order_number,
+      fullName: full_name,
+      phone,
+      email: email || undefined,
+      governorate,
+      area: area || undefined,
+      address: delivery_address,
+      notes: delivery_notes || undefined,
+      giftMessage: gift_message || undefined,
+      paymentMethod: payment_method,
+      items: whatsappItems,
+      subtotal: order.subtotal,
+      deliveryFee: order.delivery_fee,
+      total: order.total,
+      locale,
+    });
+
+    return { ok: true, order, whatsapp_url };
   } catch (error) {
     return {
       ok: false,

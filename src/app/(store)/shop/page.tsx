@@ -21,6 +21,7 @@ import { FilterPanel } from "@/components/shop/filter-panel";
 import { FiltersButton, SortSelect } from "@/components/shop/sort-select";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
+import { DemoNotice } from "@/components/ui/demo-notice";
 import { Section } from "@/components/ui/section";
 
 export const instant = false;
@@ -190,6 +191,8 @@ export async function ShopContent({
           </div>
         </div>
       </div>
+
+      <DemoNotice locale={locale} className="mt-4" />
 
       {chips.length > 0 ? (
         <ul className="mt-5 flex flex-wrap items-center gap-2">

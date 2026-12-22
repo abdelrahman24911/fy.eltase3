@@ -243,6 +243,7 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
 
   const products = (data ?? [])
     .map((row) => toSummary(row as unknown as RawProduct))
+    .filter(hasProductPhoto)
     .sort(compareProducts(filters.sort));
 
   const total = products.length;
@@ -321,6 +322,7 @@ async function featuredQuery(limit: number, flag: "is_featured" | "is_best_selle
   if (error) throw new Error(error.message);
   return (data ?? [])
     .map((row) => toSummary(row as unknown as RawProduct))
+    .filter(hasProductPhoto)
     .sort(compareProducts("featured"))
     .slice(0, limit);
 }
@@ -355,7 +357,8 @@ export async function getHeroProducts(): Promise<ProductSummary[]> {
   );
 
   return HERO_PRODUCT_SLUGS.map((slug) => bySlug.get(slug)).filter(
-    (product): product is ProductSummary => Boolean(product),
+    (product): product is ProductSummary =>
+      product !== undefined && hasProductPhoto(product),
   );
 }
 
@@ -374,7 +377,7 @@ export async function getRelatedProducts(product: ProductSummary): Promise<Produ
   const ids = [...new Set((data ?? []).map((row) => row.product_id))];
   const products = await getProductsByIds(ids);
   return products
-    .filter((candidate) => candidate.is_active)
+    .filter((candidate) => candidate.is_active && hasProductPhoto(candidate))
     .sort(compareProducts("featured"))
     .slice(0, 4);
 }
@@ -393,7 +396,9 @@ export async function getBudgetProducts(): Promise<Record<string, ProductSummary
     .limit(60);
 
   if (error) throw new Error(error.message);
-  const products = (data ?? []).map((row) => toSummary(row as unknown as RawProduct));
+  const products = (data ?? [])
+    .map((row) => toSummary(row as unknown as RawProduct))
+    .filter(hasProductPhoto);
 
   const out: Record<string, ProductSummary[]> = {};
   for (const tier of BUDGET_TIERS) {

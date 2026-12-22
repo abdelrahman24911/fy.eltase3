@@ -2,20 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CheckCircle2, PackageCheck, Receipt } from "lucide-react";
+import { CheckCircle2, MessageCircle, PackageCheck, Receipt } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
+import { LAST_ORDER_KEY, type LastOrder } from "@/lib/last-order";
 import { formatEGP } from "@/lib/utils";
-
-const LAST_ORDER_KEY = "fltase3.lastOrder.v1";
-
-interface LastOrder {
-  id: string;
-  order_number: string;
-  subtotal: number;
-  delivery_fee: number;
-  total: number;
-  phone: string;
-}
 
 let cachedRaw: string | null | undefined;
 let cachedValue: LastOrder | null = null;
@@ -119,9 +109,30 @@ export function ConfirmationView() {
             : t("confirmation.nothingToPay")}
         </p>
 
+        {order.whatsapp_url ? (
+          <div className="mt-6">
+            <a
+              href={order.whatsapp_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-pill bg-primary px-8 py-3 text-sm font-bold text-white hover:bg-primary/90"
+            >
+              <MessageCircle className="size-4" aria-hidden />
+              {t("confirmation.sendWhatsApp")}
+            </a>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              {t("confirmation.whatsAppHint")}
+            </p>
+          </div>
+        ) : null}
+
         <Link
           href={href("/shop")}
-          className="mt-6 inline-flex items-center justify-center rounded-pill bg-primary px-8 py-3 text-sm font-bold text-white hover:bg-primary/90"
+          className={
+            order.whatsapp_url
+              ? "mt-4 inline-flex items-center justify-center rounded-pill border border-border-strong px-8 py-3 text-sm font-bold text-foreground transition-colors hover:border-foreground/30"
+              : "mt-6 inline-flex items-center justify-center rounded-pill bg-primary px-8 py-3 text-sm font-bold text-white hover:bg-primary/90"
+          }
         >
           {t("confirmation.continue")}
         </Link>

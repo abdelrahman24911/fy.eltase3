@@ -29,6 +29,7 @@ export function ProductCard({
   const { t, href, locale } = useLocale();
   const product = localizeProductSummary(locale, rawProduct);
   const soldOut = product.stock_quantity <= 0;
+  const showSale = !soldOut && Boolean(product.compare_at_price);
   const category = product.categories[0];
 
   return (
@@ -49,24 +50,31 @@ export function ProductCard({
             className="aspect-square w-full transition-transform duration-300 group-hover:scale-[1.03]"
           />
 
-          <div className="absolute start-3 top-3 flex flex-col items-start gap-1.5">
-            {soldOut ? (
-              <Badge variant="destructive">{t("product.soldOut")}</Badge>
-            ) : product.is_best_seller ? (
-              <Badge variant="primary">{t("product.badgeBestSeller")}</Badge>
-            ) : product.is_featured ? (
-              <Badge variant="accent">{t("product.badgeFeatured")}</Badge>
-            ) : null}
-            {!soldOut && product.stock_quantity <= product.low_stock_threshold ? (
-              <Badge variant="warning">{t("product.badgeLowStock")}</Badge>
+          <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+            <div
+              className={cn(
+                "flex min-w-0 flex-col items-start gap-1.5",
+                showSale && "hidden sm:flex",
+              )}
+            >
+              {soldOut ? (
+                <Badge variant="destructive">{t("product.soldOut")}</Badge>
+              ) : product.is_best_seller ? (
+                <Badge variant="primary">{t("product.badgeBestSeller")}</Badge>
+              ) : product.is_featured ? (
+                <Badge variant="accent">{t("product.badgeFeatured")}</Badge>
+              ) : null}
+              {!soldOut && product.stock_quantity <= product.low_stock_threshold ? (
+                <Badge variant="warning">{t("product.badgeLowStock")}</Badge>
+              ) : null}
+            </div>
+
+            {showSale ? (
+              <span className="ms-auto shrink-0 whitespace-nowrap rounded-pill bg-foreground/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
+                {t("product.badgeSale")}
+              </span>
             ) : null}
           </div>
-
-          {!soldOut && product.compare_at_price ? (
-            <span className="absolute end-3 top-3 rounded-pill bg-foreground/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
-              {t("product.badgeSale")}
-            </span>
-          ) : null}
         </div>
 
         <div className="mt-3.5 px-0.5">
