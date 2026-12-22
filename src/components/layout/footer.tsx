@@ -13,7 +13,7 @@ export function StoreFooter() {
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <BrandMark />
-          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+          <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
             {t("footer.tagline", { tagline: t("brand.tagline") })}
           </p>
         </div>

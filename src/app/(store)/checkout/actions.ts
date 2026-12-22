@@ -26,7 +26,14 @@ export type PlaceOrderInput = {
 export type PlaceOrderResult =
   | {
       ok: true;
-      order: { id: string; order_number: string; subtotal: number; delivery_fee: number; total: number };
+      order: {
+        id: string;
+        order_number: string;
+        subtotal: number;
+        delivery_fee: number;
+        total: number;
+        payment_method: "cash_on_delivery" | "card";
+      };
       whatsapp_url: string;
     }
   | { ok: false; error: string };
@@ -143,7 +150,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
       locale,
     });
 
-    return { ok: true, order, whatsapp_url };
+    return { ok: true, order: { ...order, payment_method }, whatsapp_url };
   } catch (error) {
     return {
       ok: false,

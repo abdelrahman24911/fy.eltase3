@@ -92,7 +92,7 @@ export async function HomeContent({ locale }: { locale: Locale }) {
                     {category.name}
                   </h3>
                   {category.description ? (
-                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
                       {category.description}
                     </p>
                   ) : null}

@@ -104,9 +104,11 @@ export function ConfirmationView() {
         </dl>
 
         <p className="mt-6 rounded-md bg-surface-muted px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-          {order.delivery_fee > 0
-            ? t("confirmation.payOnDelivery", { amount: formatEGP(order.total) })
-            : t("confirmation.nothingToPay")}
+          {order.total <= 0
+            ? t("confirmation.nothingToPay")
+            : order.payment_method === "card"
+              ? t("confirmation.payByCard", { amount: formatEGP(order.total) })
+              : t("confirmation.payOnDelivery", { amount: formatEGP(order.total) })}
         </p>
 
         {order.whatsapp_url ? (

@@ -474,7 +474,8 @@ const en = {
   "confirmation.delivery": "Delivery",
   "confirmation.total": "Total",
   "confirmation.payOnDelivery": "You'll pay {amount} when your order arrives — cash on delivery.",
-  "confirmation.nothingToPay": "Nothing to pay now — this order is cash on delivery.",
+  "confirmation.payByCard": "We'll send a secure payment link to complete your {amount} card payment.",
+  "confirmation.nothingToPay": "Nothing to pay now — this order is fully covered.",
   "confirmation.continue": "Continue shopping",
   "confirmation.sendWhatsApp": "Send order on WhatsApp",
   "confirmation.whatsAppHint":
@@ -1024,7 +1025,8 @@ const ar: Record<TranslationKey, string> = {
   "confirmation.delivery": "التوصيل",
   "confirmation.total": "الإجمالي",
   "confirmation.payOnDelivery": "ستدفع {amount} عند وصول طلبك — الدفع عند الاستلام.",
-  "confirmation.nothingToPay": "لا يوجد مبلغ مستحق الآن — الدفع عند الاستلام.",
+  "confirmation.payByCard": "سنرسل لك رابط دفع آمن لإتمام دفع {amount} بالبطاقة.",
+  "confirmation.nothingToPay": "لا يوجد مبلغ مستحق الآن — طلبك مغطى بالكامل.",
   "confirmation.continue": "مواصلة التسوق",
   "confirmation.sendWhatsApp": "أرسل الطلب على واتساب",
   "confirmation.whatsAppHint":

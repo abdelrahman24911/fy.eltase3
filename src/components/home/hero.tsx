@@ -103,7 +103,7 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
                 </div>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-5 pt-20 sm:p-6 sm:pt-24">
                   <p className="eyebrow text-brand-gold">{t("hero.bestSeller")}</p>
-                  <h3 className="mt-1.5 line-clamp-2 text-xl font-extrabold leading-snug text-white sm:text-2xl">
+                  <h3 className="mt-1.5 text-xl font-extrabold leading-snug text-white sm:text-2xl">
                     {lead.name}
                   </h3>
                   <p className="mt-2 text-sm font-bold tabular-nums text-white/90">
@@ -131,7 +131,7 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
                   />
                 </div>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-4 pt-14 sm:p-5 sm:pt-16">
-                  <h3 className="line-clamp-2 text-sm font-extrabold leading-snug text-white">
+                  <h3 className="text-sm font-extrabold leading-snug text-white">
                     {product.name}
                   </h3>
                   <p className="mt-1 text-xs font-bold tabular-nums text-white/90">

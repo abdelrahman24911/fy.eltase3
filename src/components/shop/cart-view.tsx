@@ -9,12 +9,18 @@ import { ProductImage } from "@/components/commerce/product-image";
 import { Quantity } from "@/components/commerce/quantity";
 import { Button } from "@/components/ui/button";
 import { FREE_DELIVERY_THRESHOLD } from "@/lib/constants";
+import {
+  localizePersonalizationEntry,
+  localizeProductName,
+} from "@/lib/i18n-catalog";
 import { formatEGP } from "@/lib/utils";
 
 export function CartView() {
-  const { t, href } = useLocale();
+  const { t, href, locale } = useLocale();
   const { hydrated, lines, subtotal, count, setQuantity, removeLine } = useShop();
   const router = useRouter();
+  const displayName = (line: { slug: string; name: string }) =>
+    localizeProductName(locale, line.slug, line.name);
 
   const freeRemaining = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
   const freeProgress = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
@@ -35,18 +41,20 @@ export function CartView() {
     <div className="grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
       <div className="min-w-0">
         <ul className="divide-y divide-border">
-          {lines.map((line, index) => (
+          {lines.map((line, index) => {
+            const name = displayName(line);
+            return (
             <li key={line.key} className="flex gap-4 py-5 sm:gap-5">
               <Link
                 href={href(`/product/${line.slug}`)}
                 className="shrink-0 overflow-hidden rounded-card border border-border bg-surface"
-                aria-label={t("cart.viewProduct", { name: line.name })}
+                aria-label={t("cart.viewProduct", { name })}
               >
                 <ProductImage
                   path={line.imageUrl}
                   slug={line.slug}
-                  alt={line.name}
-                  caption={line.name}
+                  alt={name}
+                  caption={name}
                   sizes="96px"
                   priority={index < 4}
                   className="size-20 sm:size-24"
@@ -59,21 +67,24 @@ export function CartView() {
                       href={href(`/product/${line.slug}`)}
                       className="text-sm font-bold leading-snug text-foreground hover:text-primary sm:text-[15px]"
                     >
-                      {line.name}
+                      {name}
                     </Link>
                     <p className="mt-1 text-xs font-semibold tabular-nums">
                       {formatEGP(line.price)}
                     </p>
                     {line.isCustomizable && Object.keys(line.personalization).length > 0 ? (
                       <ul className="mt-1.5 flex flex-wrap gap-1.5">
-                        {Object.entries(line.personalization).map(([key, value]) => (
+                        {Object.entries(line.personalization).map(([key, value]) => {
+                          const [label, displayValue] = localizePersonalizationEntry(locale, key, value);
+                          return (
                           <li
                             key={key}
                             className="rounded-pill border border-border bg-surface-muted px-2 py-0.5 text-[11px] text-muted-foreground"
                           >
-                            {key}: <span className="font-semibold text-foreground">{value}</span>
+                            {label}: <span className="font-semibold text-foreground">{displayValue}</span>
                           </li>
-                        ))}
+                          );
+                        })}
                       </ul>
                     ) : null}
                   </div>
@@ -81,7 +92,7 @@ export function CartView() {
                     type="button"
                     onClick={() => removeLine(line.key)}
                     className="rounded-md p-1.5 text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-2 focus-visible:outline-ring"
-                    aria-label={t("cart.removeItem", { name: line.name })}
+                    aria-label={t("cart.removeItem", { name })}
                   >
                     <Trash2 className="size-4" aria-hidden />
                   </button>
@@ -100,11 +111,12 @@ export function CartView() {
                 </div>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </div>
 
-      <aside className="rounded-card border border-border bg-surface p-6 shadow-hairline lg:sticky lg:top-28">
+      <aside className="rounded-card border border-border bg-surface p-6 shadow-hairline lg:sticky lg:top-32">
         <h2 className="text-base font-extrabold text-foreground">{t("cart.summary")}</h2>
         {freeRemaining > 0 ? (
           <div className="mt-4">

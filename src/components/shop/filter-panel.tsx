@@ -182,7 +182,7 @@ function FilterRow({
           >
             {selected ? <Check className="size-3" strokeWidth={3} /> : null}
           </span>
-          <span className="truncate">{label}</span>
+          <span className="min-w-0 break-words">{label}</span>
         </span>
         {typeof count === "number" ? (
           <span className="text-xs tabular-nums text-muted-foreground/70">{count}</span>

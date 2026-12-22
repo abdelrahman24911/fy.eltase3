@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { checkoutSchema, deliveryFeeFor } from "@/lib/checkout";
 import { GOVERNORATES, FREE_DELIVERY_THRESHOLD } from "@/lib/constants";
+import { localizeProductName } from "@/lib/i18n-catalog";
 import type { TranslationKey } from "@/lib/i18n";
 import { LAST_ORDER_KEY, type LastOrder } from "@/lib/last-order";
 import { formatEGP } from "@/lib/utils";
@@ -348,13 +349,14 @@ export function CheckoutForm() {
         </section>
       </div>
 
-      <aside className="rounded-card border border-border bg-surface p-6 shadow-hairline lg:sticky lg:top-6">
+      <aside className="rounded-card border border-border bg-surface p-6 shadow-hairline lg:sticky lg:top-32">
         <h2 className="text-base font-extrabold text-foreground">{t("checkout.summary")}</h2>
         <ul className="mt-4 space-y-3">
           {lines.map((line) => (
             <li key={line.key} className="flex items-center justify-between gap-3 text-sm">
-              <span className="min-w-0 truncate text-muted-foreground">
-                {line.name} <span className="text-foreground">× {line.quantity}</span>
+              <span className="min-w-0 break-words text-muted-foreground">
+                {localizeProductName(locale, line.slug, line.name)}{" "}
+                <span className="text-foreground">× {line.quantity}</span>
               </span>
               <span className="shrink-0 font-semibold tabular-nums">
                 {formatEGP(line.price * line.quantity)}

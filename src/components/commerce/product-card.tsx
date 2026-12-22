@@ -81,11 +81,11 @@ export function ProductCard({
           {!hideCategory && category ? (
             <p className="eyebrow text-muted-foreground">{category.name}</p>
           ) : null}
-          <h3 className="mt-1.5 line-clamp-2 text-sm font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-[15px]">
+          <h3 className="mt-1.5 text-sm font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-[15px]">
             {product.name}
           </h3>
           {product.short_description ? (
-            <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {product.short_description}
             </p>
           ) : null}
