@@ -99,7 +99,7 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    scroll-padding-top: 7rem;
+    scroll-padding-top: 10rem;
   }
 
   @media (min-width: 768px) {
