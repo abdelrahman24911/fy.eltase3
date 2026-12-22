@@ -1,9 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, PackageCheck, ShieldCheck, Gift, Truck } from "lucide-react";
-import { BRAND } from "@/lib/constants";
 import { formatEGP } from "@/lib/utils";
 import type { ProductSummary } from "@/lib/types";
 import { useLocale } from "@/components/locale-provider";
@@ -38,15 +36,6 @@ export function Hero({ featured }: { featured: ProductSummary[] }) {
       <div className="container-page relative grid items-center gap-10 py-12 sm:py-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:py-20">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <Image
-              src="/logo_vector.svg"
-              alt={BRAND.name}
-              width={585}
-              height={284}
-              preload
-              unoptimized
-              className="h-14 w-auto sm:h-16"
-            />
             <span className="inline-flex items-center gap-2 rounded-pill border border-brand-pink/25 bg-surface/85 px-4 py-2 text-sm font-bold text-brand-pink shadow-hairline backdrop-blur">
               <span className="size-1.5 rounded-full bg-accent" aria-hidden />
               {t("hero.tagline")}

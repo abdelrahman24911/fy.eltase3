@@ -75,9 +75,9 @@ export function WishlistView() {
   return (
     <div>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
-        {products.map((product) => (
+        {products.map((product, index) => (
           <li key={product.id} className="relative">
-            <ProductCard product={product} />
+            <ProductCard product={product} priority={index < 4} />
             <button
               type="button"
               onClick={() => toggleWishlist(product.id)}

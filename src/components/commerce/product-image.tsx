@@ -39,17 +39,20 @@ export function ProductImage({
   const src = failed ? null : (storageUrl(bucket, path) ?? localProductImage(slug));
 
   if (!src) {
-    return <ImagePlaceholder className={className} />;
+    return <ImagePlaceholder className={cn("aspect-square", className)} />;
   }
 
   return (
-    <div className={cn("relative overflow-hidden bg-surface-muted", className)}>
+    <div
+      className={cn("relative aspect-square overflow-hidden bg-surface-muted", className)}
+    >
       <Image
         src={src}
         alt={alt}
         fill
         sizes={sizes}
-        preload={priority}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
         className="object-cover"
         onError={() => setFailed(true)}
       />

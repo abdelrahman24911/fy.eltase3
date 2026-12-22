@@ -56,6 +56,7 @@ export function ProductGallery({
                   alt={image.alt_text ?? t("product.thumbnail", { name, index: index + 1 })}
                   caption={name}
                   sizes="80px"
+                  priority={index < 5}
                   className="aspect-square w-full"
                 />
               </button>

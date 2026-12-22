@@ -775,7 +775,7 @@ const ar: Record<TranslationKey, string> = {
   "shop.resultsFor": "نتائج البحث عن «{query}»",
   "shop.headingFallback": "هدايا حسب الميزانية",
   "shop.noMatches": "لا توجد هدايا تطابق هذه الفلاتر.",
-  "shop.countOne": "هدية واحدة · صفحة {page} من {pageCount}",
+  "shop.countOne": "{count} هدية · صفحة {page} من {pageCount}",
   "shop.countMany": "{count} هدية · صفحة {page} من {pageCount}",
   "shop.refine": "تصفية",
   "shop.sort": "الترتيب",

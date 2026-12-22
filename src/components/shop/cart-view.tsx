@@ -35,7 +35,7 @@ export function CartView() {
     <div className="grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
       <div className="min-w-0">
         <ul className="divide-y divide-border">
-          {lines.map((line) => (
+          {lines.map((line, index) => (
             <li key={line.key} className="flex gap-4 py-5 sm:gap-5">
               <Link
                 href={href(`/product/${line.slug}`)}
@@ -48,6 +48,7 @@ export function CartView() {
                   alt={line.name}
                   caption={line.name}
                   sizes="96px"
+                  priority={index < 4}
                   className="size-20 sm:size-24"
                 />
               </Link>

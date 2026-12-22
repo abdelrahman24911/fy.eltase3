@@ -173,7 +173,11 @@ export async function ShopContent({
             {result.total === 0
               ? t("shop.noMatches")
               : result.total === 1
-                ? t("shop.countOne", { page: result.page, pageCount: result.pageCount })
+                ? t("shop.countOne", {
+                    count: result.total,
+                    page: result.page,
+                    pageCount: result.pageCount,
+                  })
                 : t("shop.countMany", {
                     count: result.total,
                     page: result.page,
