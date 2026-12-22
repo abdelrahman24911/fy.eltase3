@@ -8,7 +8,7 @@ interface CategoryArabic {
 const CATEGORY_AR: Record<string, CategoryArabic> = {
   "ramadan-2027": {
     name: "رمضان 2027",
-    description: "فوانيس وتمر وبوكسات رمضان جاهزة للإهداء.",
+    description: "فوانيس وتمر وبوكسات رمضان، جاهزة للإهداء.",
   },
   winter: {
     name: "الشتاء",
@@ -16,15 +16,15 @@ const CATEGORY_AR: Record<string, CategoryArabic> = {
   },
   disney: {
     name: "ديزني",
-    description: "هدايا الشخصيات لمحبي ديزني من أي سن.",
+    description: "هدايا شخصيات لمحبي ديزني، من أي سن.",
   },
   stitch: {
     name: "ستيتش",
-    description: "مفضلات ستيتش الناعمة والمضحكة.",
+    description: "مفضلات ستيتش الناعمة.",
   },
   zootopia: {
     name: "زووتوبيا",
-    description: "هدايا مستوحاة من جودي ونيك وزووتوبيا.",
+    description: "هدايا على شكل جودي ونيك وزووتوبيا.",
   },
   frozen: {
     name: "فروزن",
@@ -36,7 +36,7 @@ const CATEGORY_AR: Record<string, CategoryArabic> = {
   },
   "boxes-hampers": {
     name: "البوكسات والسلال",
-    description: "بوكسات وسلال مختارة بعناية، مغلّفة وجاهزة للإهداء.",
+    description: "بوكسات وسلال مختارة بإيدينا، مغلّفة وجاهزة للإهداء.",
   },
   personalized: {
     name: "هدايا بتفاصيل شخصية",

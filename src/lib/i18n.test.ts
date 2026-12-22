@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   alternateLocalePath,
+  formatGiftCount,
   localePath,
   normalizeIndexPath,
 } from "@/lib/i18n";
@@ -44,5 +45,20 @@ describe("alternateLocalePath", () => {
     expect(alternateLocalePath("ar", "/ar")).toBe("/");
     expect(alternateLocalePath("ar", "/ar/shop")).toBe("/shop");
     expect(alternateLocalePath("ar", "/ar?x=1")).toBe("/?x=1");
+  });
+});
+
+describe("formatGiftCount", () => {
+  it("uses Egyptian Arabic singular, dual, and plural forms", () => {
+    expect(formatGiftCount("ar", 1)).toBe("هدية واحدة");
+    expect(formatGiftCount("ar", 2)).toBe("هديتين");
+    expect(formatGiftCount("ar", 3)).toBe("3 هدايا");
+    expect(formatGiftCount("ar", 10)).toBe("10 هدايا");
+    expect(formatGiftCount("ar", 11)).toBe("11 هدية");
+  });
+
+  it("keeps English gift counts unchanged", () => {
+    expect(formatGiftCount("en", 1)).toBe("1 gift");
+    expect(formatGiftCount("en", 2)).toBe("2 gifts");
   });
 });

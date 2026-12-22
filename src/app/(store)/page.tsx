@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, PackageCheck, Sparkles, Timer, Wallet } from "lucide-react";
 import { BUDGET_TIERS, BRAND } from "@/lib/constants";
-import { getI18n, budgetLabel, localePath, type Locale } from "@/lib/i18n";
+import { getI18n, formatGiftCount, budgetLabel, localePath, type Locale } from "@/lib/i18n";
 import { localizeCategory, localizeProduct, localizeTag } from "@/lib/i18n-catalog";
 import { formatEGP } from "@/lib/utils";
 import { getBestSellers, getBudgetProducts, getFeaturedProducts, getHeroProducts } from "@/lib/data/products";
@@ -141,7 +141,10 @@ export async function HomeContent({ locale }: { locale: Locale }) {
                 <p className="mt-1 text-[13px] text-muted-foreground">
                   {tier.cheapest != null
                     ? t("home.pickFrom", {
-                        count: tier.products.length,
+                        count:
+                          locale === "ar"
+                            ? formatGiftCount(locale, tier.products.length)
+                            : tier.products.length,
                         label: tier.products.length === 1 ? t("home.pickOne") : t("home.picksMany"),
                         price: formatEGP(tier.cheapest),
                       })

@@ -1,6 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { BUDGET_TIERS, DEFAULT_PAGE_SIZE } from "@/lib/constants";
+import { matchesCatalogSearch } from "@/lib/catalog-search";
 import { localProductImage } from "@/lib/local-product-images";
+import type { Locale } from "@/lib/i18n";
 import { createPublicClient } from "@/lib/supabase/public";
 import type {
   ProductDetail,
@@ -13,13 +15,15 @@ import type {
 const PRODUCT_CARD_SELECT = `
   *,
   images:product_images(*),
-  categories:product_categories(category:categories(id, name, slug)),
+  categories:product_categories(category:categories(id, name, slug, description)),
   tags:product_tag_relations(tag:product_tags(id, name, slug, kind))
 `;
 
 interface RawProduct extends Omit<ProductSummary, "images" | "categories" | "tags"> {
   images: ProductImage[] | null;
-  categories: { category: { id: string; name: string; slug: string } | null }[] | null;
+  categories: {
+    category: { id: string; name: string; slug: string; description: string | null } | null;
+  }[] | null;
   tags: {
     tag: { id: string; name: string; slug: string; kind: ProductSummary["tags"][number]["kind"] } | null;
   }[] | null;
@@ -62,6 +66,7 @@ export type ProductSort =
   | "best-selling";
 
 export interface ProductFilters {
+  locale?: Locale;
   search?: string;
   category?: string;
   recipient?: string;
@@ -123,7 +128,6 @@ type ProductsQuery = ReturnType<typeof baseProductsQuery>;
 
 interface ResolvedFilters {
   includeInactive?: boolean;
-  search?: string;
   categoryIds?: string[];
   tagIds?: string[];
   budget?: string;
@@ -137,7 +141,6 @@ interface ResolvedFilters {
 async function resolveIds(filters: ProductFilters): Promise<ResolvedFilters> {
   const resolved: ResolvedFilters = {
     includeInactive: filters.includeInactive,
-    search: filters.search,
     budget: filters.budget,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
@@ -168,15 +171,6 @@ function applyFilters(query: ProductsQuery, filters: ResolvedFilters): ProductsQ
   let q = query;
 
   if (!filters.includeInactive) q = q.eq("is_active", true);
-
-  if (filters.search) {
-    const term = filters.search.trim().replace(/[%_,()\\"]/g, " ").replace(/\s+/g, " ").trim();
-    if (term) {
-      q = q.or(
-        `name.ilike.%${term}%,short_description.ilike.%${term}%,description.ilike.%${term}%`,
-      );
-    }
-  }
 
   if (filters.categoryIds) q = q.in("id", filters.categoryIds);
   if (filters.tagIds) q = q.in("id", filters.tagIds);
@@ -244,6 +238,7 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
   const products = (data ?? [])
     .map((row) => toSummary(row as unknown as RawProduct))
     .filter(hasProductPhoto)
+    .filter((product) => matchesCatalogSearch(filters.locale ?? "en", product, filters.search ?? ""))
     .sort(compareProducts(filters.sort));
 
   const total = products.length;

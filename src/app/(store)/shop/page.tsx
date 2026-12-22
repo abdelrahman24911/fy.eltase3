@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PackageSearch } from "lucide-react";
 import { BUDGET_TIERS, BRAND } from "@/lib/constants";
-import { budgetLabel, getI18n, localePath, type Locale } from "@/lib/i18n";
+import { budgetLabel, formatGiftCount, getI18n, localePath, type Locale } from "@/lib/i18n";
 import { localizeCategory, localizeTag } from "@/lib/i18n-catalog";
 import { listCategories, type CategoryWithCount } from "@/lib/data/categories";
 import { getFacetsByKind, type FacetTag } from "@/lib/data/tags";
@@ -73,7 +73,10 @@ export async function shopMetadata(
   const { t } = getI18n(locale);
 
   return {
-    title: t("shop.metaTitle", { heading, name: BRAND.name }),
+    title:
+      locale === "ar"
+        ? { absolute: t("shop.metaTitle", { heading, name: BRAND.name }) }
+        : t("shop.metaTitle", { heading, name: BRAND.name }),
     description: t("shop.metaDescription", { heading }),
     alternates: { canonical: localePath(locale, "/shop") },
   };
@@ -122,6 +125,7 @@ export async function ShopContent({
   const params = sanitize(requested, categoriesRaw, facetsRaw);
 
   const result = await listProducts({
+    locale,
     search: params.q || undefined,
     category: params.category || undefined,
     recipient: params.recipient || undefined,
@@ -172,17 +176,12 @@ export async function ShopContent({
           <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">
             {result.total === 0
               ? t("shop.noMatches")
-              : result.total === 1
-                ? t("shop.countOne", {
-                    count: result.total,
-                    page: result.page,
-                    pageCount: result.pageCount,
-                  })
-                : t("shop.countMany", {
-                    count: result.total,
-                    page: result.page,
-                    pageCount: result.pageCount,
-                  })}
+              : t(result.total === 1 ? "shop.countOne" : "shop.countMany", {
+                  count:
+                    locale === "ar" ? formatGiftCount(locale, result.total) : result.total,
+                  page: result.page,
+                  pageCount: result.pageCount,
+                })}
           </p>
         </div>
 

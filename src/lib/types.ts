@@ -39,7 +39,7 @@ export type OptionType = "text" | "select" | "color" | "personalization";
 /** Shape used by product cards, grids and search results. */
 export interface ProductSummary extends Product {
   images: ProductImage[];
-  categories: Pick<Category, "id" | "name" | "slug">[];
+  categories: (Pick<Category, "id" | "name" | "slug"> & { description?: string | null })[];
   tags: Pick<ProductTag, "id" | "name" | "slug" | "kind">[];
 }
 

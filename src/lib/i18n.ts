@@ -694,20 +694,20 @@ const ar: Record<TranslationKey, string> = {
   "hero.bestSeller": "الأكثر طلبًا",
   "hero.from": "تبدأ من {amount}",
   "hero.trust1": "توصيل لـ 27 محافظة",
-  "hero.trust2": "الدفع عند الاستلام متاح",
+  "hero.trust2": "بتدفع لما توصلك",
   "hero.trust3": "تغليف يدوي جاهز للإهداء",
   "hero.trust4": "أسماء ورسايل على مزاجك",
 
   "home.momentsEyebrow": "ابدأ من هنا",
   "home.momentsTitle": "تسوّق على حسب المناسبة",
   "home.momentsDescription":
-    "كل مجموعة مختارة بعناية ومحدودة، مش لستة ما بتخلصش — اللي تلاقيه هنا يستاهل يتهدى.",
+    "كل مجموعة مختارة بإيدينا ومحدودة، مش لستة ما بتخلصش — اللي تلاقيه هنا يستاهل يتهدى.",
   "home.seeEverything": "شوف الكل",
   "home.giftOne": "هدية",
   "home.giftsMany": "هدايا",
   "home.favouritesEyebrow": "اختيار فريقنا",
   "home.favouritesTitle": "مفضلات الاستوديو",
-  "home.favouritesDescription": "الهدايا اللي بنرجع لها كل مرة يكون يوم حد بنحبه مميز.",
+  "home.favouritesDescription": "الهدايا اللي بنرجع لها كل مرة، لما يكون يوم حد بنحبه مميز.",
   "home.shopFavourites": "اتفرج على المفضلات",
   "home.finderEyebrow": "هدية على مزاجك",
   "home.finderTitle": "تلات أسئلة وخلاص، وتلاقي الهدية المناسبة",
@@ -725,7 +725,7 @@ const ar: Record<TranslationKey, string> = {
   "home.budgetDescription": "اختار رقمك، وإحنا نوريك أحلى اللي على قدّه.",
   "home.pickOne": "هدية",
   "home.picksMany": "هدايا",
-  "home.pickFrom": "{count} هدية مختارة بعناية، تبدأ من {price}",
+  "home.pickFrom": "{count} مختارة بإيدينا، تبدأ من {price}",
   "home.freshPicks": "اختيارات جديدة كل أسبوع",
   "home.newEyebrow": "جديد ومميز",
   "home.newTitle": "وصل جديد للاستوديو",
@@ -770,14 +770,14 @@ const ar: Record<TranslationKey, string> = {
   "budget.under1000": "أقل من 1000 جنيه",
   "budget.over1000": "أكثر من 1000 جنيه",
 
-  "shop.metaTitle": "{heading} · {name} — هدايا في مصر",
+  "shop.metaTitle": "{heading} · {name}",
   "shop.metaDescription": "اتفرج على {heading} — هدايا مغلّفة وتوصلك في كل محافظات مصر.",
   "shop.allGifts": "كل الهدايا",
   "shop.resultsFor": "نتايج البحث عن «{query}»",
   "shop.headingFallback": "هدايا على حسب الميزانية",
   "shop.noMatches": "مفيش هدايا على الفلاتر دي.",
-  "shop.countOne": "هدية واحدة · صفحة {page} من {pageCount}",
-  "shop.countMany": "{count} هدية · صفحة {page} من {pageCount}",
+  "shop.countOne": "{count} · صفحة {page} من {pageCount}",
+  "shop.countMany": "{count} · صفحة {page} من {pageCount}",
   "shop.refine": "تصفية",
   "shop.sort": "الترتيب",
   "shop.removeFilter": "شيل الفلتر",
@@ -855,9 +855,9 @@ const ar: Record<TranslationKey, string> = {
     "راجع سلتك — هدايا بتفاصيل شخصية، توصيل خلال 1–3 أيام في مصر، وتوصيل مجاني للطلبات فوق 1500 جنيه.",
   "cart.eyebrow": "في التاسع",
   "cart.title": "السلة",
-  "cart.description": "راجع اللي اختارته، عدّل الكميات، وبعدين كمّل الطلب.",
+  "cart.description": "راجع اللي اخترته، عدّل الكميات، وبعدين كمّل الطلب.",
   "cart.emptyTitle": "سلتك فاضية",
-  "cart.emptyDescription": "اتفرج على هدايا مختارة بعناية، وضيف لها التفاصيل اللي هو بيحبها.",
+  "cart.emptyDescription": "اتفرج على هدايا مختارة بإيدينا، وضيف لها التفاصيل اللي هو بيحبها.",
   "cart.startShopping": "ابدأ التسوّق",
   "cart.freeOverNote": "توصيل مجاني للطلبات فوق {amount}",
   "cart.summary": "ملخص الطلب",
@@ -953,7 +953,7 @@ const ar: Record<TranslationKey, string> = {
   "giftFinder.vibeSub": "آخر سؤال — وعد.",
   "giftFinder.questionOf": "السؤال {current} من {total}",
   "giftFinder.progressAria": "تقدّم هدية على مزاجك",
-  "giftFinder.briefTitle": "تمام — ده ملخص اللي اختارته",
+  "giftFinder.briefTitle": "تمام — ده ملخص اللي اخترته",
   "giftFinder.briefDescription": "راجع إجاباتك واتفرج على اللستة اللي اخترناهالك.",
   "giftFinder.showGifts": "ورّيني الهدايا",
   "giftFinder.giftOne": "هدية",
@@ -1037,7 +1037,7 @@ const ar: Record<TranslationKey, string> = {
 
   "about.metaTitle": "قصتنا",
   "about.metaDescription":
-    "في التاسع استوديو هدايا مصري — بوكسات مختارة بعناية، كروت مكتوبة بإيدينا، وتوصيل لكل محافظات مصر.",
+    "في التاسع استوديو هدايا مصري — بوكسات مختارة بإيدينا، كروت مكتوبة بإيدينا، وتوصيل لكل محافظات مصر.",
   "about.heroEyebrow": "قصتنا",
   "about.heroTitle": "الإهداء لازم يكون الجزء السهل.",
   "about.heroDescription":
@@ -1047,15 +1047,15 @@ const ar: Record<TranslationKey, string> = {
   "about.p1":
     "إحنا استوديو صغير، مش مخزن. كل بوكس بيتجهّز بإيدينا، وبيتراجع على رسالتك، وبيتصوّر قبل ما يتبعت عشان مفيش مفاجآت.",
   "about.p2":
-    "بنحتفظ بلستة مختارة بعناية. أي حاجة عندنا بنكون مبسوطين نهديها لنفسنا كمان — من غير حشو عشان الصفحة تبان مليانة.",
+    "بنحتفظ بلستة مختارة بإيدينا. أي حاجة عندنا بنكون مبسوطين نهديها لنفسنا كمان — من غير حشو عشان الصفحة تبان مليانة.",
   "about.p3":
-    "التوصيل متاح في كل مصر، والدفع عند الاستلام في كل المحافظات، والتوصيل نفس اليوم في القاهرة والجيزة للطلبات قبل ميعاد القطع. واللي هيستلم الهدية يقدر يتابعها طول الطريق.",
+    "بنوصل لكل مصر، والدفع عند الاستلام في كل المحافظات، والتوصيل نفس اليوم في القاهرة والجيزة للطلبات قبل ميعاد القطع. واللي هيستلم الهدية يقدر يتابعها طول الطريق.",
   "about.stat1Value": "27",
   "about.stat1Label": "محافظة بنوصل لها",
   "about.stat2Value": "EGP 1,500",
-  "about.stat2Label": "توصيل مجاني للطلبات فوق",
+  "about.stat2Label": "توصيل مجاني للطلبات فوق 1,500 جنيه",
   "about.stat3Value": "عند الاستلام",
-  "about.stat3Label": "الدفع متاح في كل مكان",
+  "about.stat3Label": "الدفع في كل مكان",
   "about.stat4Value": "بإيدينا",
   "about.stat4Label": "تغليف ومراجعة",
   "about.valuesEyebrow": "اللي تقدر تعتمد عليه",
@@ -1072,7 +1072,7 @@ const ar: Record<TranslationKey, string> = {
     "ضيف اسم، رسالة، أو نكتة خاصة. بنطبعها زي ما كتبتها بالظبط — من غير قوالب جاهزة.",
   "about.value4Title": "لحظات حقيقية",
   "about.value4Text":
-    "أعياد ميلاد، تخرج، اعتذارات، ومفاجآت من غير مناسبة. اللستة مختارة بعناية ومحدودة.",
+    "أعياد ميلاد، تخرج، اعتذارات، ومفاجآت من غير مناسبة. اللستة مختارة بإيدينا ومحدودة.",
   "about.sayHelloEyebrow": "قولّنا إزيك",
   "about.sayHelloTitle": "عندك سؤال، طلب بالجملة، أو هدية محتاجة لمسة بني آدم؟",
   "about.sayHelloDescription": "كلّمنا على واتساب وهيساعدك بني آدم حقيقي — مش بوت — يرتب كل حاجة.",
@@ -1195,4 +1195,12 @@ export function getI18n(locale: Locale): Translator {
 export function budgetLabel(locale: Locale, slug: string): string {
   const key = `budget.${slug.replace(/-/g, "")}` as TranslationKey;
   return key in en ? dictionaries[locale][key] : slug;
+}
+
+export function formatGiftCount(locale: Locale, count: number): string {
+  if (locale !== "ar") return `${count} ${count === 1 ? "gift" : "gifts"}`;
+  if (count === 1) return "هدية واحدة";
+  if (count === 2) return "هديتين";
+  if (count >= 3 && count <= 10) return `${count} هدايا`;
+  return `${count} هدية`;
 }

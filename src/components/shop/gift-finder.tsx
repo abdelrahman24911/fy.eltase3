@@ -23,7 +23,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { FacetTag } from "@/lib/data/tags";
-import type { TranslationKey } from "@/lib/i18n";
+import { formatGiftCount, type TranslationKey } from "@/lib/i18n";
 import { shopHref } from "@/lib/shop-params";
 import { useLocale } from "@/components/locale-provider";
 import { cn } from "@/lib/utils";
@@ -180,7 +180,7 @@ export function GiftFinder({
                   {tag.name}
                 </span>
                 <span className="text-[11px] text-muted-foreground">
-                  {tag.product_count} {t(tag.product_count === 1 ? "giftFinder.giftOne" : "giftFinder.giftsMany")}
+                  {formatGiftCount(locale, tag.product_count)}
                 </span>
               </button>
             );

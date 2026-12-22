@@ -6,6 +6,9 @@ const parsed = new URL(supabaseUrl);
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    return [{ source: "/ar/register", destination: "/ar/signup", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {

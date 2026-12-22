@@ -160,6 +160,17 @@
   }
 }
 
+html.lang-ar h1,
+html.lang-ar h2,
+html.lang-ar h3,
+html.lang-ar h4,
+[lang="ar"] h1,
+[lang="ar"] h2,
+[lang="ar"] h3,
+[lang="ar"] h4 {
+  line-height: 1.4;
+}
+
 @layer utilities {
   .container-page {
     width: 100%;
