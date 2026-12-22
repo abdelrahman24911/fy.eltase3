@@ -74,9 +74,9 @@ describe("order WhatsApp handoff", () => {
       paymentMethod: "card",
     });
     expect(text).toContain("طلب جديد FL-1001 — في التاسع");
-    expect(text).toContain("الاسم الكامل: Mona Hassan");
+    expect(text).toContain("الاسم بالكامل: Mona Hassan");
     expect(text).toContain("المحافظة: الجيزة");
-    expect(text).toContain("الدفع: الدفع بالبطاقة");
+    expect(text).toContain("طريقة الدفع: الدفع بالكارت");
     expect(text).toContain("رسالة الهدية: Dear Mona, enjoy your gift!");
     expect(text).toContain("الإجمالي: 910 EGP");
   });
